@@ -11,9 +11,8 @@
             <thead>
             <tr>
                 <th width="100px" class="no-sort">Action</th>
-                <th width="70px">Logo</th>
-                <th width="70px">Modifier</th>
-                <th>Nom</th>
+                <th>Title</th>
+                <th width="200px">Modifié le</th>
             </tr>
             </thead>
             <tbody>
@@ -21,11 +20,9 @@
                     <tr>
                         <td>
                             <a href="{{ path(routeupdate,{id:project.id}) }}" class="me-2"><i class="fas fa-file fa-2x"></i></a>
-                            <a href="{{ path('app_admin_project_reclone',{id:project.id}) }}" onclick="return confirm('Es-tu sûr de vouloir reinitialiser et reindexer le projet ?');"><i class="fas fa-rotate-right fa-2x"></i></a>
                         </td>
-                        <td><img class="avatar" src="{{ asset(project.logo)}}"></td>
                         <td>{{project.title}}</td>
-                        <td>{{project.redmine.updated_on}}</td>
+                        <td>{{project.updateAt}}</td>
                     </tr>
                 {% endfor %}
             </tbody>
