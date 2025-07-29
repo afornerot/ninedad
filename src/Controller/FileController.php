@@ -18,8 +18,8 @@ class FileController extends AbstractController
         $this->fileService = $fileService;
     }
 
-    #[Route('/user/file/{domain}/{id}', name: 'app_files', methods: ['GET'])]
-    public function browse(string $domain, int $id, Request $request): Response
+    #[Route('/user/file/{domain}/{id}/{editable}', name: 'app_files', methods: ['GET'])]
+    public function browse(string $domain, int $id, int $editable, Request $request): Response
     {
         $relativePath = $request->query->get('path', '');
 
@@ -31,15 +31,16 @@ class FileController extends AbstractController
                 'id' => $id,
                 'files' => $files,
                 'path' => $relativePath,
-                'editable' => true,
+                'editable' => $editable,
             ]);
         } catch (\Exception $e) {
             $this->addFlash('danger', $e->getMessage());
+            dd($e->getMessage());
 
             return $this->redirectToRoute('app_files', [
                 'domain' => $domain,
                 'id' => $id,
-                'editable' => true,
+                'editable' => $editable,
             ]);
         }
     }
