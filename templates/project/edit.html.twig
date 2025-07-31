@@ -35,7 +35,7 @@
         </div>
 
         {% if mode=="update" %}
-            {{ render(path("app_files",{domain:'project',id:project.id, editable:1})) }}
+            {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:1})) }}
         {% endif %}
     {{ form_end(form) }}
 

@@ -1,4 +1,7 @@
 {
+    "bnine/files-bundle": {
+        "version": "v1.0.1"
+    },
     "doctrine/deprecations": {
         "version": "1.1",
         "recipe": {

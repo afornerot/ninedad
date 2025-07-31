@@ -6,7 +6,7 @@ use App\Entity\Project;
 use App\Entity\User;
 use App\Form\ProjectType;
 use App\Repository\ProjectRepository;
-use App\Service\FileService;
+use Bnine\FilesBundle\Service\FileService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
