@@ -6,7 +6,7 @@
     {% for project in projects %}
         <div class='card'>
             <h5>{{project.title}}</h5>
-            {{ render(path("app_files",{domain:'project',id:project.id, editable:0})) }}
+            {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:0})) }}
         </div>
     {% endfor %}
 
