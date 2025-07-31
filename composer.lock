@@ -79,16 +79,16 @@
         },
         {
             "name": "bnine/files-bundle",
-            "version": "v1.0.13",
+            "version": "v1.0.23",
             "source": {
                 "type": "git",
                 "url": "https://github.com/afornerot/bNine-FilesBundle.git",
-                "reference": "af7ebe6979fc2edd33caab756f98a93dec9388a4"
+                "reference": "f4ffe9dd41a2d90137a42c74714d6d374bd4372f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/afornerot/bNine-FilesBundle/zipball/af7ebe6979fc2edd33caab756f98a93dec9388a4",
-                "reference": "af7ebe6979fc2edd33caab756f98a93dec9388a4",
+                "url": "https://api.github.com/repos/afornerot/bNine-FilesBundle/zipball/f4ffe9dd41a2d90137a42c74714d6d374bd4372f",
+                "reference": "f4ffe9dd41a2d90137a42c74714d6d374bd4372f",
                 "shasum": ""
             },
             "require": {
@@ -106,10 +106,10 @@
             ],
             "description": "Symfony bundle for file-browser",
             "support": {
-                "source": "https://github.com/afornerot/bNine-FilesBundle/tree/v1.0.13",
+                "source": "https://github.com/afornerot/bNine-FilesBundle/tree/v1.0.23",
                 "issues": "https://github.com/afornerot/bNine-FilesBundle/issues"
             },
-            "time": "2025-07-31T15:41:29+00:00"
+            "time": "2025-07-31T18:35:43+00:00"
         },
         {
             "name": "brick/math",
