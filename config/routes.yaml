@@ -4,6 +4,6 @@ controllers:
         namespace: App\Controller
     type: attribute
 
-bnine_files_bundle:
+bninefilesbundle:
     resource: '../vendor/bnine/files-bundle/config/routes.yaml'
     prefix: '/bninefiles'
