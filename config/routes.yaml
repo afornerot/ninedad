@@ -5,5 +5,5 @@ controllers:
     type: attribute
 
 bninefilesbundle:
-    resource: '../vendor/bnine/files-bundle/config/routes.yaml'
+    resource: '../vendor/bnine/filesbundle/config/routes.yaml'
     prefix: '/bninefiles'
