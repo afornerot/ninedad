@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5aaa9ef4d4fe029a60e73e3590fc5109",
+    "content-hash": "c51420403fb7554473719338f24959d9",
     "packages": [
         {
             "name": "apereo/phpcas",
@@ -79,40 +79,64 @@
         },
         {
             "name": "bnine/filesbundle",
-            "version": "v1.0.39",
+            "version": "v1.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/afornerot/bNine-FilesBundle.git",
-                "reference": "9fab2530ec5528ce449351886ca6c503acee4b2c"
+                "reference": "7854b91c128e51c24c8f3d3c9864909cfdf88216"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/afornerot/bNine-FilesBundle/zipball/9fab2530ec5528ce449351886ca6c503acee4b2c",
-                "reference": "9fab2530ec5528ce449351886ca6c503acee4b2c",
+                "url": "https://api.github.com/repos/afornerot/bNine-FilesBundle/zipball/7854b91c128e51c24c8f3d3c9864909cfdf88216",
+                "reference": "7854b91c128e51c24c8f3d3c9864909cfdf88216",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1",
-                "symfony/framework-bundle": "^6.0 || ^7.0"
+                "php": "^8.1",
+                "symfony/framework-bundle": "^7.1"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.85"
             },
+            "suggest": {
+                "oneup/uploader-bundle": "^4.0"
+            },
             "type": "symfony-bundle",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.0-dev"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "Bnine\\FilesBundle\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
-            "description": "Symfony bundle for file-browser",
+            "authors": [
+                {
+                    "name": "afornerot",
+                    "email": "arno.nanor@gmail.com"
+                }
+            ],
+            "description": "Symfony bundle for entity-based file browser and management.",
+            "keywords": [
+                "bundle",
+                "directory",
+                "entity",
+                "file-browser",
+                "files",
+                "symfony",
+                "upload"
+            ],
             "support": {
-                "source": "https://github.com/afornerot/bNine-FilesBundle/tree/v1.0.39",
-                "issues": "https://github.com/afornerot/bNine-FilesBundle/issues"
+                "issues": "https://github.com/afornerot/bNine-FilesBundle/issues",
+                "source": "https://github.com/afornerot/bNine-FilesBundle/tree/v1.0.4"
             },
-            "time": "2025-08-01T18:40:55+00:00"
+            "time": "2025-08-02T09:25:01+00:00"
         },
         {
             "name": "brick/math",

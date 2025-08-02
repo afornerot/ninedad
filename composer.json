@@ -3,12 +3,6 @@
     "license": "proprietary",
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/afornerot/bNine-FilesBundle"
-        }
-    ],
     "require": {
         "php": ">=8.2",
         "ext-ctype": "*",

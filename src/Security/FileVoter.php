@@ -47,4 +47,26 @@ class FileVoter extends AbstractFileVoter
 
         return false;
     }
+
+    protected function canDelete(string $domain, $id, TokenInterface $token): bool
+    {
+        $user = $token->getUser();
+        if (!$user instanceof User) {
+            return false;
+        }
+        if ($user->hasRole('ROLE_ADMIN')) {
+            return true;
+        }
+
+        switch ($domain) {
+            case 'project':
+                $project = $this->projectRepository->find($id);
+                if ($project && $project->getUsers()->contains($user)) {
+                    return true;
+                }
+                break;
+        }
+
+        return false;
+    }
 }
