@@ -5,6 +5,9 @@
     "bnine/filesbundle": {
         "version": "v1.0.4"
     },
+    "bnine/mdeditorbundle": {
+        "version": "v0.1.1"
+    },
     "doctrine/deprecations": {
         "version": "1.1",
         "recipe": {

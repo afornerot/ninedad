@@ -32,6 +32,8 @@ services:
       - ./public/lib:/app/public/lib:delegated
       - ./.env.local:/app/.env.local
       - ./vendor:/app/vendor:delegated
+      - ./public/bundles:/app/public/bundles:delegated
+
 
   adminer:
     image: adminer

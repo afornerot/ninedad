@@ -16,4 +16,5 @@ return [
     Oneup\UploaderBundle\OneupUploaderBundle::class => ['all' => true],
     FOS\RestBundle\FOSRestBundle::class => ['all' => true],
     Bnine\FilesBundle\BnineFilesBundle::class => ['all' => true],
+    Bnine\MdEditorBundle\BnineMdEditorBundle::class => ['all' => true],
 ];
