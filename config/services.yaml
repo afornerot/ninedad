@@ -29,4 +29,3 @@ services:
   App\Security\DynamicAuthenticator:
     arguments:
       $modeAuth: '%env(MODE_AUTH)%'
-

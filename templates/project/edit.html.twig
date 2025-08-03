@@ -14,31 +14,40 @@
         {% include('include/error.html.twig') %}
 
         <div class="row">
-            <div class="col-md-6 mx-auto">
+            <div class="col-md-4 mx-auto">
                 <div class="card mt-3">
                     <div class="card-header">Information</div>
                     <div class="card-body">
                         {{ form_row(form.title) }}
+                        {{ form_row(form.nature) }}
                         {{ form_row(form.status) }}
+                        {{ form_row(form.users) }}
+                        {{ form_row(form.summary) }}
                     </div>
                 </div>
+
+                {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:1})) }}                
+
+                <div class="card mt-3">
+                    <div class="card-header">Timeline</div>
+                    <div class="card-body">
+                        {% include('project/timeline.html.twig') %}
+                    </div>
+
+                </div>
+
             </div>
 
-            <div class="col-md-6 mx-auto">
+            <div class="col-md-8 mx-auto">
                 <div class="card mt-3">
-                    <div class="card-header">Permissions</div>
+                    <div class="card-header">Description du Projet</div>
                     <div class="card-body">
-                    {{ form_row(form.users) }}
+                    {{ form_widget(form.description) }}
                     </div>
                 </div>
             </div>
         </div>
-
-        {% if mode=="update" %}
-            {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:1})) }}
-        {% endif %}
     {{ form_end(form) }}
-
 {% endblock %}
 
 {% block localscript %}

@@ -8,8 +8,18 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProjectRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Project
 {
+    public const DRAFT = 'Brouillon';
+    public const TOVOTE = 'A Voter';
+    public const VOTED = 'Voté';
+    public const ARCHIVED = 'Archivé';
+
+    public const NATURE_COLLECTIVE = 'Collective';
+    public const NATURE_STRATEGIC = 'Stratégique';
+    public const NATURE_TACTICAL = 'Tactique';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -18,11 +28,20 @@ class Project
     #[ORM\Column(length: 255, unique: true)]
     private ?string $title = null;
 
-    #[ORM\Column()]
-    private int $status;
+    #[ORM\Column(type: 'text')]
+    private string $summary;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    #[ORM\Column(type: 'string', length: 20)]
+    private string $nature;
+
+    #[ORM\Column]
+    private string $status;
 
     #[ORM\Column(type: 'datetime', nullable: true)]
-    private ?\DateTimeInterface $updateAt = null;
+    private ?\DateTimeInterface $dueDate = null;
 
     /**
      * @var Collection<int, User>
@@ -30,9 +49,17 @@ class Project
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'projects')]
     private Collection $users;
 
+    /**
+     * @var Collection<int, ProjectTimeline>
+     */
+    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectTimeline::class, cascade: ['remove'])]
+    #[ORM\OrderBy(['createdAt' => 'DESC'])]
+    private Collection $timelines;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
+        $this->timelines = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -52,26 +79,62 @@ class Project
         return $this;
     }
 
-    public function getUpdateAt(): ?\DateTimeInterface
+    public function getSummary(): string
     {
-        return $this->updateAt;
+        return $this->summary;
     }
 
-    public function setUpdateAt(?\DateTimeInterface $updateAt): static
+    public function setSummary(string $summary): static
     {
-        $this->updateAt = $updateAt;
+        $this->summary = $summary;
 
         return $this;
     }
 
-    public function getStatus(): ?int
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function getNature(): string
+    {
+        return $this->nature;
+    }
+
+    public function setNature(string $nature): static
+    {
+        $this->nature = $nature;
+
+        return $this;
+    }
+
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function setStatus(int $status): static
+    public function setStatus(string $status): static
     {
         $this->status = $status;
+
+        return $this;
+    }
+
+    public function getDueDate(): ?\DateTimeInterface
+    {
+        return $this->dueDate;
+    }
+
+    public function setDueDate(?\DateTimeInterface $dueDate): static
+    {
+        $this->dueDate = $dueDate;
 
         return $this;
     }
@@ -101,5 +164,10 @@ class Project
         }
 
         return $this;
+    }
+
+    public function getTimelines(): Collection
+    {
+        return $this->timelines;
     }
 }

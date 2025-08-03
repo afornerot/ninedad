@@ -3,19 +3,13 @@
     "license": "proprietary",
     "minimum-stability": "stable",
     "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/afornerot/bNine-MdEditorBundle"
-        }
-    ],
     "require": {
         "php": ">=8.2",
         "ext-ctype": "*",
         "ext-iconv": "*",
         "apereo/phpcas": "^1.6",
         "bnine/filesbundle": "^1.0",
-        "bnine/mdeditorbundle": "*",
+        "bnine/mdeditorbundle": "^1.1",
         "doctrine/dbal": "^3",
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/doctrine-migrations-bundle": "^3.3",

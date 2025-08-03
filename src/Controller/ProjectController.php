@@ -78,7 +78,7 @@ class ProjectController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            return $this->redirectToRoute('app_admin_project');
+            // return $this->redirectToRoute('app_admin_project');
         }
 
         return $this->render('project/edit.html.twig', [

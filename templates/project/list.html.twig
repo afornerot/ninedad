@@ -22,7 +22,7 @@
                             <a href="{{ path(routeupdate,{id:project.id}) }}" class="me-2"><i class="fas fa-file fa-2x"></i></a>
                         </td>
                         <td>{{project.title}}</td>
-                        <td>{{project.updateAt}}</td>
+                        <td>{{project.timelines.first ? project.timelines.first.createdAt|date('d/m/Y H:i') : '' }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
