@@ -140,16 +140,16 @@
         },
         {
             "name": "bnine/mdeditorbundle",
-            "version": "v1.1.4",
+            "version": "v1.1.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/afornerot/bNine-MdEditorBundle.git",
-                "reference": "9c0e29e989f68d64664c060e3b1d284abdebc9c5"
+                "reference": "ab56ca3601145d2a393160546a534eac9be33cf5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/afornerot/bNine-MdEditorBundle/zipball/9c0e29e989f68d64664c060e3b1d284abdebc9c5",
-                "reference": "9c0e29e989f68d64664c060e3b1d284abdebc9c5",
+                "url": "https://api.github.com/repos/afornerot/bNine-MdEditorBundle/zipball/ab56ca3601145d2a393160546a534eac9be33cf5",
+                "reference": "ab56ca3601145d2a393160546a534eac9be33cf5",
                 "shasum": ""
             },
             "require": {
@@ -193,9 +193,9 @@
             ],
             "support": {
                 "issues": "https://github.com/afornerot/bNine-MdEditorBundle/issues",
-                "source": "https://github.com/afornerot/bNine-MdEditorBundle/tree/v1.1.4"
+                "source": "https://github.com/afornerot/bNine-MdEditorBundle/tree/v1.1.5"
             },
-            "time": "2025-08-03T20:42:31+00:00"
+            "time": "2025-08-04T17:34:17+00:00"
         },
         {
             "name": "brick/math",
