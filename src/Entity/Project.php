@@ -15,7 +15,6 @@ class Project
     public const TOVOTE = 'A Voter';
     public const VOTED = 'Voté';
     public const ARCHIVED = 'Archivé';
-
     public const NATURE_COLLECTIVE = 'Collective';
     public const NATURE_STRATEGIC = 'Stratégique';
     public const NATURE_TACTICAL = 'Tactique';

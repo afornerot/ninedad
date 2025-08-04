@@ -102,6 +102,26 @@ class ProjectController extends AbstractController
         ]);
     }
 
+    #[Route('/admin/project/moveto/{id}/{status}', name: 'app_admin_project_move')]
+    #[Route('/user/project/moveto/{id}/{status}', name: 'app_user_project_move')]
+    public function move(int $id, string $status, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
+    {
+        $project = $projectRepository->find($id);
+        if (!$project) {
+            throw new NotFoundHttpException('La ressource demandée est introuvable.');
+        }
+
+        $attribute = constant(ProjectVoter::class.'::MOVE'.$status);
+        $this->denyAccessUnlessGranted($attribute, $project);
+
+        $project->setStatus(constant(Project::class.'::'.$status));
+        $em->flush();
+
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
+
+        return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
+    }
+
     #[Route('/admin/project/delete/{id}', name: 'app_admin_project_delete')]
     #[Route('/user/project/delete/{id}', name: 'app_user_project_delete')]
     public function delete(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
@@ -126,5 +146,24 @@ class ProjectController extends AbstractController
         }
 
         return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
+    }
+
+    #[Route('/user/project/view/{id}', name: 'app_user_project_view')]
+    public function view(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
+    {
+        $project = $projectRepository->find($id);
+        if (!$project) {
+            throw new NotFoundHttpException('La ressource demandée est introuvable.');
+        }
+
+        $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
+
+        return $this->render('project/view.html.twig', [
+            'usemenu' => true,
+            'usesidebar' => false,
+            'title' => 'Projet = '.$project->getTitle(),
+            'routecancel' => 'app_home',
+            'project' => $project,
+        ]);
     }
 }

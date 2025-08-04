@@ -15,10 +15,11 @@ class ProjectVoter extends Voter
     public const UPDATE = 'UPDATE';
     public const DELETE = 'DELETE';
     public const MOVEDRAFT = 'MOVEDRAFT';
+    public const MOVETOVOTE = 'MOVETOVOTE';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE];
 
         return in_array($attribute, $attributes) && $subject instanceof Project;
     }
@@ -48,6 +49,11 @@ class ProjectVoter extends Voter
         return $user->hasRole('ROLE_ADMIN') || (Project::TOVOTE === $project->getStatus() && $project->getUsers()->contains($user));
     }
 
+    private function canMoveToVote(Project $project, User $user): bool
+    {
+        return $user->hasRole('ROLE_ADMIN') || (Project::DRAFT === $project->getStatus() && $project->getUsers()->contains($user));
+    }
+
     protected function voteOnAttribute(string $attribute, $project, TokenInterface $token): bool
     {
         $user = $token->getUser();
@@ -61,6 +67,7 @@ class ProjectVoter extends Voter
             self::UPDATE => $this->canUpdate($project, $user),
             self::DELETE => $this->canDelete($project, $user),
             self::MOVEDRAFT => $this->canMoveDraft($project, $user),
+            self::MOVETOVOTE => $this->canMoveToVote($project, $user),
             default => false,
         };
     }
