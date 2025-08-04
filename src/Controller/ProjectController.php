@@ -3,9 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Project;
-use App\Entity\User;
 use App\Form\ProjectType;
 use App\Repository\ProjectRepository;
+use App\Security\ProjectVoter;
 use Bnine\FilesBundle\Service\FileService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,11 +39,16 @@ class ProjectController extends AbstractController
     }
 
     #[Route('/admin/project/submit', name: 'app_admin_project_submit')]
+    #[Route('/user/project/submit', name: 'app_user_project_submit')]
     public function submit(Request $request, EntityManagerInterface $em): Response
     {
         $project = new Project();
         $project->addUser($this->getUser());
+        $project->setStatus(Project::DRAFT);
 
+        $this->denyAccessUnlessGranted(ProjectVoter::SUBMIT, $project);
+
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
         $form = $this->createForm(ProjectType::class, $project, ['mode' => 'submit']);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -51,21 +56,22 @@ class ProjectController extends AbstractController
             $em->flush();
             $this->fileService->init('project', $project->getId());
 
-            return $this->redirectToRoute('app_admin_project');
+            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_update', ['id' => $project->getId()]);
         }
 
         return $this->render('project/edit.html.twig', [
             'usemenu' => true,
             'usesidebar' => true,
             'title' => 'Création Projet',
-            'routecancel' => 'app_admin_project',
-            'routedelete' => 'app_admin_project_delete',
+            'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
+            'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
             'mode' => 'submit',
             'form' => $form,
         ]);
     }
 
     #[Route('/admin/project/update/{id}', name: 'app_admin_project_update')]
+    #[Route('/user/project/update/{id}', name: 'app_user_project_update')]
     public function update(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
     {
         $project = $projectRepository->find($id);
@@ -73,20 +79,23 @@ class ProjectController extends AbstractController
             throw new NotFoundHttpException('La ressource demandée est introuvable.');
         }
 
+        $this->denyAccessUnlessGranted(ProjectVoter::UPDATE, $project);
+
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
         $form = $this->createForm(ProjectType::class, $project, ['mode' => 'update']);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            // return $this->redirectToRoute('app_admin_project');
+            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
         }
 
         return $this->render('project/edit.html.twig', [
             'usemenu' => true,
-            'usesidebar' => true,
+            'usesidebar' => $isAdmin,
             'title' => 'Modification Projet = '.$project->getTitle(),
-            'routecancel' => 'app_admin_project',
-            'routedelete' => 'app_admin_project_delete',
+            'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
+            'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
             'mode' => 'update',
             'form' => $form,
             'project' => $project,
@@ -94,18 +103,17 @@ class ProjectController extends AbstractController
     }
 
     #[Route('/admin/project/delete/{id}', name: 'app_admin_project_delete')]
-    public function delete(int $id, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
+    #[Route('/user/project/delete/{id}', name: 'app_user_project_delete')]
+    public function delete(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
     {
         $project = $projectRepository->find($id);
         if (!$project) {
             throw new NotFoundHttpException('La ressource demandée est introuvable.');
         }
 
-        $users = $em->getRepository(User::class)->findBy(['project' => $project]);
-        foreach ($users as $user) {
-            $user->setProject(null);
-            $em->flush();
-        }
+        $this->denyAccessUnlessGranted(ProjectVoter::DELETE, $project);
+
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
 
         // Tentative de suppression
         try {
@@ -114,9 +122,9 @@ class ProjectController extends AbstractController
         } catch (\Exception $e) {
             $this->addflash('error', $e->getMessage());
 
-            return $this->redirectToRoute('app_admin_project_update', ['id' => $id]);
+            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_update', ['id' => $project->getId()]);
         }
 
-        return $this->redirectToRoute('app_admin_project');
+        return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
     }
 }

@@ -15,8 +15,8 @@
                     <span class="text-success">{{ change.new ?? '' }}</span>
                 {% endif %}
 
-                {% if not change.old is defined %}
-                     = <span>{{ change[0] }}</span>
+                {% if not change.old is defined and change[0] is defined %}
+                     <span>{{ change[0] }}</span>
                 {% endif %}
                 <br>
             {% endfor %}

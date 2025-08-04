@@ -10,14 +10,15 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 class ProjectVoter extends Voter
 {
     // Les actions que ce voter supporte
-    private const EDIT = 'EDIT';
-    private const VIEW = 'VIEW';
-    private const DELETE = 'DELETE';
-    private const MOVEDRAFT = 'MOVEDRAFT';
+    public const VIEW = 'VIEW';
+    public const SUBMIT = 'SUBMIT';
+    public const UPDATE = 'UPDATE';
+    public const DELETE = 'DELETE';
+    public const MOVEDRAFT = 'MOVEDRAFT';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::EDIT, self::VIEW, self::DELETE, self::MOVEDRAFT];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT];
 
         return in_array($attribute, $attributes) && $subject instanceof Project;
     }
@@ -27,7 +28,12 @@ class ProjectVoter extends Voter
         return true;
     }
 
-    private function canEdit(Project $project, User $user): bool
+    private function canSubmit(Project $project, User $user): bool
+    {
+        return true;
+    }
+
+    private function canUpdate(Project $project, User $user): bool
     {
         return $user->hasRole('ROLE_ADMIN') || (Project::DRAFT === $project->getStatus() && $project->getUsers()->contains($user));
     }
@@ -51,7 +57,8 @@ class ProjectVoter extends Voter
 
         return match ($attribute) {
             self::VIEW => $this->canView($project, $user),
-            self::EDIT => $this->canEdit($project, $user),
+            self::SUBMIT => $this->canSubmit($project, $user),
+            self::UPDATE => $this->canUpdate($project, $user),
             self::DELETE => $this->canDelete($project, $user),
             self::MOVEDRAFT => $this->canMoveDraft($project, $user),
             default => false,

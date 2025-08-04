@@ -9,7 +9,11 @@
     {{ form_start(form) }}
         {{ form_widget(form.submit) }}
         <a href="{{ path(routecancel) }}" class="btn btn-secondary ms-1">Annuler</a>
-        {%if mode=="update" %}<a href="{{ path(routedelete,{id:form.vars.value.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>{%endif%}
+        {%if mode=="update" %}
+            {% if is_granted('DELETE', project) %}
+                <a href="{{ path(routedelete,{id:form.vars.value.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>
+            {% endif %}
+        {%endif%}
 
         {% include('include/error.html.twig') %}
 
@@ -20,24 +24,24 @@
                     <div class="card-body">
                         {{ form_row(form.title) }}
                         {{ form_row(form.nature) }}
-                        {{ form_row(form.status) }}
                         {{ form_row(form.users) }}
                         {{ form_row(form.summary) }}
                     </div>
                 </div>
 
-                {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:1})) }}                
+                {% if mode=="update" %}
+                    {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:1})) }}                
 
-                <div class="card mt-3">
-                    <div class="card-header">Timeline</div>
-                    <div class="card-body">
-                        {% include('project/timeline.html.twig') %}
+                    <div class="card mt-3">
+                        <div class="card-header">Timeline</div>
+                        <div class="card-body">
+                            {% include('project/timeline.html.twig') %}
+                        </div>
                     </div>
-
-                </div>
-
+                {% endif %}
             </div>
 
+            {% if mode=="update" %}
             <div class="col-md-8 mx-auto">
                 <div class="card mt-3">
                     <div class="card-header">Description du Projet</div>
@@ -46,6 +50,7 @@
                     </div>
                 </div>
             </div>
+            {% endif %}
         </div>
     {{ form_end(form) }}
 {% endblock %}

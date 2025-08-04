@@ -32,16 +32,6 @@ class ProjectType extends AbstractType
             'label' => 'Résumé',
         ])
 
-        ->add('status', ChoiceType::class, [
-            'label' => 'Statut',
-            'choices' => [
-                Project::DRAFT => Project::DRAFT,
-                Project::TOVOTE => Project::TOVOTE,
-                Project::VOTED => Project::VOTED,
-                Project::ARCHIVED => Project::ARCHIVED,
-            ],
-        ])
-
         ->add('nature', ChoiceType::class, [
             'label' => 'Nature',
             'choices' => [
@@ -49,11 +39,6 @@ class ProjectType extends AbstractType
                 Project::NATURE_STRATEGIC => Project::NATURE_STRATEGIC,
                 Project::NATURE_TACTICAL => Project::NATURE_TACTICAL,
             ],
-        ])
-
-        ->add('description', MarkdownType::class, [
-            'label' => 'Description du Projet',
-            'markdown_height' => 900,
         ])
 
         ->add('users', EntityType::class, [
@@ -65,6 +50,14 @@ class ProjectType extends AbstractType
             'required' => false,
             'by_reference' => false,
         ]);
+
+        if ('update' == $options['mode']) {
+            $builder
+            ->add('description', MarkdownType::class, [
+                'label' => 'Description du Projet',
+                'markdown_height' => 900,
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
