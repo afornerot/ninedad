@@ -55,10 +55,18 @@ class Project
     #[ORM\OrderBy(['createdAt' => 'DESC'])]
     private Collection $timelines;
 
+    /**
+     * @var Collection<int, ProjectTimeline>
+     */
+    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectOption::class, cascade: ['remove'])]
+    #[ORM\OrderBy(['title' => 'ASC'])]
+    private Collection $options;
+
     public function __construct()
     {
         $this->users = new ArrayCollection();
         $this->timelines = new ArrayCollection();
+        $this->options = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -168,5 +176,10 @@ class Project
     public function getTimelines(): Collection
     {
         return $this->timelines;
+    }
+
+    public function getOptions(): Collection
+    {
+        return $this->options;
     }
 }

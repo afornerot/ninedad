@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\ProjectOptionRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: ProjectOptionRepository::class)]
+class ProjectOption
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(targetEntity: Project::class, inversedBy: 'timelines')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private Project $project;
+
+    #[ORM\Column(length: 255)]
+    private string $title;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $whyYes = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $whyNot = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getProject(): Project
+    {
+        return $this->project;
+    }
+
+    public function setProject(Project $project): self
+    {
+        $this->project = $project;
+
+        return $this;
+    }
+
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(string $title): self
+    {
+        $this->title = $title;
+
+        return $this;
+    }
+
+    public function getWhyYes(): ?string
+    {
+        return $this->whyYes;
+    }
+
+    public function setWhyYes(?string $whyYes): self
+    {
+        $this->whyYes = $whyYes;
+
+        return $this;
+    }
+
+    public function getWhyNot(): ?string
+    {
+        return $this->whyNot;
+    }
+
+    public function setWhyNot(?string $whyNot): self
+    {
+        $this->whyNot = $whyNot;
+
+        return $this;
+    }
+}

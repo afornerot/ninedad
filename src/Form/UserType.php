@@ -24,7 +24,7 @@ class UserType extends AbstractType
         $builder
         ->add('submit', SubmitType::class, [
             'label' => 'Valider',
-            'attr' => ['class' => 'btn btn-success no-print'],
+            'attr' => ['class' => 'btn btn-success no-print me-1'],
         ])
 
         ->add('username', TextType::class, [

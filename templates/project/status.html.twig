@@ -1,0 +1,12 @@
+    {% if is_granted('MOVEDRAFT', project) %}
+        <a href="{{ path(routemove,{id:project.id, status:"DRAFT"}) }}" class="btn btn-primary me-1" onclick="return confirm('Confirmez-vous le passage au vote ?')">Mettre en Brouillon</a>
+    {% endif %}
+    {% if is_granted('MOVETOVOTE', project) %}
+        <a href="{{ path(routemove,{id:project.id, status:"TOVOTE"}) }}" class="btn btn-primary me-1" onclick="return confirm('Confirmez-vous le passage au vote ?')">Mettre au Vote</a>
+    {% endif %}
+    {% if is_granted('MOVEVOTED', project) %}
+        <a href="{{ path(routemove,{id:project.id, status:"VOTED"}) }}" class="btn btn-primary me-1" onclick="return confirm('Confirmez-vous le vote ?')">Voter</a>
+    {% endif %}
+    {% if is_granted('DELETE', project) %}
+        <a href="{{ path(routedelete,{id:project.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>
+    {% endif %}

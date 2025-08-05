@@ -16,10 +16,12 @@ class ProjectVoter extends Voter
     public const DELETE = 'DELETE';
     public const MOVEDRAFT = 'MOVEDRAFT';
     public const MOVETOVOTE = 'MOVETOVOTE';
+    public const MOVEVOTED = 'MOVEVOTED';
+    public const MOVEARCHIVED = 'MOVEARCHIVED';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE, self::MOVEVOTED, self::MOVEARCHIVED];
 
         return in_array($attribute, $attributes) && $subject instanceof Project;
     }
@@ -36,22 +38,58 @@ class ProjectVoter extends Voter
 
     private function canUpdate(Project $project, User $user): bool
     {
-        return $user->hasRole('ROLE_ADMIN') || (Project::DRAFT === $project->getStatus() && $project->getUsers()->contains($user));
+        $hasMaster = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+        $hasUser = $project->getUsers()->contains($user);
+        $hasStatus = Project::DRAFT === $project->getStatus();
+
+        return $hasMaster || ($hasUser && $hasStatus);
     }
 
     private function canDelete(Project $project, User $user): bool
     {
-        return $user->hasRole('ROLE_ADMIN') || (Project::DRAFT === $project->getStatus() && $project->getUsers()->contains($user));
+        $hasMaster = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+        $hasUser = $project->getUsers()->contains($user);
+        $hasStatus = Project::DRAFT === $project->getStatus();
+
+        return $hasMaster || ($hasUser && $hasStatus);
     }
 
     private function canMoveDraft(Project $project, User $user): bool
     {
-        return $user->hasRole('ROLE_ADMIN') || (Project::TOVOTE === $project->getStatus() && $project->getUsers()->contains($user));
+        $hasUser = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER') || $project->getUsers()->contains($user);
+        $hasStatus = Project::TOVOTE === $project->getStatus();
+
+        return $hasUser && $hasStatus;
     }
 
     private function canMoveToVote(Project $project, User $user): bool
     {
-        return $user->hasRole('ROLE_ADMIN') || (Project::DRAFT === $project->getStatus() && $project->getUsers()->contains($user));
+        $hasMaster = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+        $hasUser = $project->getUsers()->contains($user);
+        if (Project::VOTED === $project->getStatus()) {
+            return $hasMaster;
+        } elseif (Project::DRAFT === $project->getStatus()) {
+            return $hasMaster || $hasUser;
+        } else {
+            return false;
+        }
+    }
+
+    private function canMoveVoted(Project $project, User $user): bool
+    {
+        $hasUser = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+        $hasStatus = Project::TOVOTE === $project->getStatus() || Project::ARCHIVED === $project->getStatus();
+        dump($hasStatus);
+
+        return $hasUser && $hasStatus;
+    }
+
+    private function canMoveArchived(Project $project, User $user): bool
+    {
+        $hasUser = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+        $hasStatus = Project::VOTED === $project->getStatus();
+
+        return $hasUser && $hasStatus;
     }
 
     protected function voteOnAttribute(string $attribute, $project, TokenInterface $token): bool
@@ -60,6 +98,7 @@ class ProjectVoter extends Voter
         if (!$user instanceof User) {
             return false;
         }
+        dump($attribute);
 
         return match ($attribute) {
             self::VIEW => $this->canView($project, $user),
@@ -68,6 +107,8 @@ class ProjectVoter extends Voter
             self::DELETE => $this->canDelete($project, $user),
             self::MOVEDRAFT => $this->canMoveDraft($project, $user),
             self::MOVETOVOTE => $this->canMoveToVote($project, $user),
+            self::MOVEVOTED => $this->canMoveVoted($project, $user),
+            self::MOVEARCHIVED => $this->canMoveArchived($project, $user),
             default => false,
         };
     }

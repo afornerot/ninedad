@@ -56,12 +56,12 @@ class ProjectController extends AbstractController
             $em->flush();
             $this->fileService->init('project', $project->getId());
 
-            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_update', ['id' => $project->getId()]);
+            return $this->redirectToRoute($isAdmin ? 'app_admin_project_update' : 'app_user_project_update', ['id' => $project->getId()]);
         }
 
         return $this->render('project/edit.html.twig', [
             'usemenu' => true,
-            'usesidebar' => true,
+            'usesidebar' => $isAdmin,
             'title' => 'Création Projet',
             'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
             'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
@@ -87,7 +87,11 @@ class ProjectController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
+            if ($isAdmin) {
+                return $this->redirectToRoute('app_admin_project');
+            } else {
+                return $this->redirectToRoute('app_user_project_view', ['id' => $project->getId()]);
+            }
         }
 
         return $this->render('project/edit.html.twig', [
@@ -95,7 +99,10 @@ class ProjectController extends AbstractController
             'usesidebar' => $isAdmin,
             'title' => 'Modification Projet = '.$project->getTitle(),
             'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
+            'routemove' => $isAdmin ? 'app_admin_project_move' : 'app_user_project_move',
             'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
+            'routesubmitoption' => $isAdmin ? 'app_admin_option_submit' : 'app_user_option_submit',
+            'routeupdateoption' => $isAdmin ? 'app_admin_option_update' : 'app_user_option_update',
             'mode' => 'update',
             'form' => $form,
             'project' => $project,
@@ -119,7 +126,7 @@ class ProjectController extends AbstractController
 
         $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
 
-        return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
+        return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_project_view', ['id' => $project->getId()]);
     }
 
     #[Route('/admin/project/delete/{id}', name: 'app_admin_project_delete')]
@@ -141,8 +148,6 @@ class ProjectController extends AbstractController
             $em->flush();
         } catch (\Exception $e) {
             $this->addflash('error', $e->getMessage());
-
-            return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_update', ['id' => $project->getId()]);
         }
 
         return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_home');
@@ -158,11 +163,16 @@ class ProjectController extends AbstractController
 
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
 
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
+
         return $this->render('project/view.html.twig', [
             'usemenu' => true,
             'usesidebar' => false,
             'title' => 'Projet = '.$project->getTitle(),
-            'routecancel' => 'app_home',
+            'routeupdate' => $isAdmin ? 'app_admin_project_update' : 'app_user_project_update',
+            'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
+            'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
+            'routemove' => $isAdmin ? 'app_admin_project_move' : 'app_user_project_move',
             'project' => $project,
         ]);
     }

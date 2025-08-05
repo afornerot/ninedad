@@ -8,18 +8,10 @@
 
     {{ form_start(form) }}
         {{ form_widget(form.submit) }}
-        <a href="{{ path(routecancel) }}" class="btn btn-secondary ms-1">Annuler</a>
-        {%if mode=="update" %}
-            {% if is_granted('MOVEDRAFT', project) %}
-                <a href="{{ path("app_user_project_move",{id:form.vars.value.id, status:"DRAFT"}) }}" class="btn btn-primary" onclick="return confirm('Confirmez-vous le passage au vote ?')">Mettre en Brouillon</a>
-            {% endif %}
-            {% if is_granted('MOVETOVOTE', project) %}
-                <a href="{{ path("app_user_project_move",{id:form.vars.value.id, status:"TOVOTE"}) }}" class="btn btn-primary" onclick="return confirm('Confirmez-vous le passage au vote ?')">Mettre au Vote</a>
-            {% endif %}
-            {% if is_granted('DELETE', project) %}
-                <a href="{{ path(routedelete,{id:form.vars.value.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>
-            {% endif %}
-        {%endif%}
+        <a href="{{ path(routecancel) }}" class="btn btn-secondary me-5">Annuler</a>
+        {% if mode=="update" and is_granted('DELETE', project) %}
+            <a href="{{ path(routedelete,{id:project.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>
+        {% endif %}
 
         {% include('include/error.html.twig') %}
 
@@ -49,6 +41,34 @@
 
             {% if mode=="update" %}
             <div class="col-md-8 mx-auto">
+                <div class="card mt-3">
+                    <div class="card-header">Options de Vote</div>
+                    <div class="card-body">
+                        <a href="{{ path(routesubmitoption,{idproject:project.id}) }}" class="btn btn-success btn-sm mb-3">Ajouter</a>
+
+                        <div class="dataTable_wrapper">
+                            <table class="table table-striped table-bordered table-hover" id="dataTables" style="width:100%">
+                                <thead>
+                                <tr>
+                                    <th width="100px" class="no-sort">Action</th>
+                                    <th>Title</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                    {% for option in project.options %}
+                                        <tr>
+                                            <td>
+                                                <a href="{{ path(routeupdateoption,{idproject:project.id,id:option.id}) }}" class="me-2"><i class="fas fa-file fa-2x"></i></a>
+                                            </td>
+                                            <td>{{option.title}}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card mt-3">
                     <div class="card-header">Description du Projet</div>
                     <div class="card-body">
