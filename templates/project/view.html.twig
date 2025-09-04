@@ -82,6 +82,29 @@
         </div>
 
         <div class="col-md-8 mx-auto">
+            {% if project.status=="Voté" or project.status=="Archivé" %}            
+                <div class="card mt-3">
+                    <div class="card-header">Vote</div>
+                    <div class="card-body">
+                        <div class="row" style="font-size:150%">
+                            <div class="col-md-6">
+                                {% for option in project.options %}
+                                    {{ option.title|title }} = {{ option.nbVote }}<br>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                Votes Blancs = {{ project.nbVoteWhite }}<br>
+                                Votes Nuls = {{ project.nbVoteNull }}
+                            </div>
+                        </div>
+                    
+                        <hr>
+                        <strong>Résultat = </strong><br>    
+                        {{ project.resultVote|nl2br }}  
+                    </div>
+                </div>
+            {% endif %}
+
             <div style="display:flex;" class="mt-3">
                 {% for option in project.options %}
                     <div class="card" style="flex:1 1 0">

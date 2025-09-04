@@ -6,7 +6,9 @@ use App\Entity\Project;
 use App\Form\Type\ProjectOptionType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -18,6 +20,24 @@ class ProjectVotedType extends AbstractType
         ->add('submit', SubmitType::class, [
             'label' => 'Valider',
             'attr' => ['class' => 'btn btn-success no-print me-1'],
+        ])
+
+        ->add('resultVote', TextareaType::class, [
+            'label' => 'Résultats',
+            'required' => true,
+            'attr' => [
+                'rows' => 7,
+            ],
+        ])
+
+        ->add('nbVoteWhite', IntegerType::class, [
+            'label' => 'Votes blancs',
+            'required' => false,
+        ])
+
+        ->add('nbVoteNull', IntegerType::class, [
+            'label' => 'Votes nuls',
+            'required' => false,
         ])
 
         ->add('options', CollectionType::class, [

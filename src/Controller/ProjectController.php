@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Project;
 use App\Form\ProjectType;
+use App\Form\ProjectVotedType;
 use App\Repository\ProjectRepository;
 use App\Security\ProjectVoter;
 use Bnine\FilesBundle\Service\FileService;
@@ -121,7 +122,20 @@ class ProjectController extends AbstractController
         $attribute = constant(ProjectVoter::class.'::MOVE'.$status);
         $this->denyAccessUnlessGranted($attribute, $project);
 
-        if (Project::VOTED == $status) {
+        if ('VOTED' == $status && Project::ARCHIVED != $project->getStatus()) {
+            $form = $this->createForm(ProjectVotedType::class, $project);
+            $form->handleRequest($request);
+
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                return $this->render('project/vote.html.twig', [
+                    'usemenu' => true,
+                    'usesidebar' => false,
+                    'title' => 'Vote Projet = '.$project->getTitle(),
+                    'routecancel' => 'app_user_project_view',
+                    'form' => $form,
+                    'project' => $project,
+                ]);
+            }
         }
 
         $project->setStatus(constant(Project::class.'::'.$status));
