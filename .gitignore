@@ -25,6 +25,7 @@ phpstan.neon
 /public/bundles/
 /var/
 /vendor/
+/data/
 ###< symfony/framework-bundle ###
 
 ###> friendsofphp/php-cs-fixer ###

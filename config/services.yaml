@@ -12,7 +12,9 @@ parameters:
   casMail: "%env(resolve:CAS_MAIL)%"
   casLastname: "%env(resolve:CAS_LASTNAME)%"
   casFirstname: "%env(resolve:CAS_FIRSTNAME)%"
-
+  etherpadUrl: "%env(resolve:ETHERPAD_URL)%"
+  etherpadInternalUrl: "%env(resolve:ETHERPAD_INTERNALURL)%"
+  etherpadApiKey: "%env(resolve:ETHERPAD_APIKEY)%"
 
 services:
   _defaults:

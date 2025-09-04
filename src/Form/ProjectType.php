@@ -8,6 +8,7 @@ use Bnine\MdEditorBundle\Form\Type\MarkdownType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -26,6 +27,12 @@ class ProjectType extends AbstractType
 
         ->add('title', TextType::class, [
             'label' => 'Titre',
+        ])
+
+        ->add('dueDate', DateType::class, [
+            'label' => 'A Voter pour le',
+            'required' => false,
+            'html5' => true,
         ])
 
         ->add('summary', TextareaType::class, [

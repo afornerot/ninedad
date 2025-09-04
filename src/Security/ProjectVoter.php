@@ -18,10 +18,11 @@ class ProjectVoter extends Voter
     public const MOVETOVOTE = 'MOVETOVOTE';
     public const MOVEVOTED = 'MOVEVOTED';
     public const MOVEARCHIVED = 'MOVEARCHIVED';
+    public const TOME = 'TOME';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE, self::MOVEVOTED, self::MOVEARCHIVED];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE, self::MOVEVOTED, self::MOVEARCHIVED, self::TOME];
 
         return in_array($attribute, $attributes) && $subject instanceof Project;
     }
@@ -79,7 +80,6 @@ class ProjectVoter extends Voter
     {
         $hasUser = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
         $hasStatus = Project::TOVOTE === $project->getStatus() || Project::ARCHIVED === $project->getStatus();
-        dump($hasStatus);
 
         return $hasUser && $hasStatus;
     }
@@ -92,13 +92,17 @@ class ProjectVoter extends Voter
         return $hasUser && $hasStatus;
     }
 
+    private function toMe(Project $project, User $user): bool
+    {
+        return $project->getUsers()->contains($user);
+    }
+
     protected function voteOnAttribute(string $attribute, $project, TokenInterface $token): bool
     {
         $user = $token->getUser();
         if (!$user instanceof User) {
             return false;
         }
-        dump($attribute);
 
         return match ($attribute) {
             self::VIEW => $this->canView($project, $user),
@@ -109,6 +113,7 @@ class ProjectVoter extends Voter
             self::MOVETOVOTE => $this->canMoveToVote($project, $user),
             self::MOVEVOTED => $this->canMoveVoted($project, $user),
             self::MOVEARCHIVED => $this->canMoveArchived($project, $user),
+            self::TOME => $this->toMe($project, $user),
             default => false,
         };
     }

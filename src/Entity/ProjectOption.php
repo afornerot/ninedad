@@ -26,6 +26,9 @@ class ProjectOption
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $whyNot = null;
 
+    #[ORM\Column(type: 'integer')]
+    private int $nbVote = 0;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -75,6 +78,18 @@ class ProjectOption
     public function setWhyNot(?string $whyNot): self
     {
         $this->whyNot = $whyNot;
+
+        return $this;
+    }
+
+    public function getNbVote(): int
+    {
+        return $this->nbVote;
+    }
+
+    public function setNbVote(int $nbVote): self
+    {
+        $this->nbVote = $nbVote;
 
         return $this;
     }

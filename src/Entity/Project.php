@@ -42,6 +42,15 @@ class Project
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $dueDate = null;
 
+    #[ORM\Column(type: 'integer')]
+    private int $nbVoteWhite = 0;
+
+    #[ORM\Column(type: 'integer')]
+    private int $nbVoteNull = 0;
+
+    #[ORM\Column(type: 'string', nullable: true)]
+    private ?string $resultVote = null;
+
     /**
      * @var Collection<int, User>
      */
@@ -51,14 +60,14 @@ class Project
     /**
      * @var Collection<int, ProjectTimeline>
      */
-    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectTimeline::class, cascade: ['remove'])]
+    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectTimeline::class, cascade: ['remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['createdAt' => 'DESC'])]
     private Collection $timelines;
 
     /**
-     * @var Collection<int, ProjectTimeline>
+     * @var Collection<int, ProjectOption>
      */
-    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectOption::class, cascade: ['remove'])]
+    #[ORM\OneToMany(mappedBy: 'project', targetEntity: ProjectOption::class, cascade: ['remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['title' => 'ASC'])]
     private Collection $options;
 
@@ -146,6 +155,42 @@ class Project
         return $this;
     }
 
+    public function getNbVoteWhite(): int
+    {
+        return $this->nbVoteWhite;
+    }
+
+    public function setNbVoteWhite(int $nbVoteWhite): self
+    {
+        $this->nbVoteWhite = $nbVoteWhite;
+
+        return $this;
+    }
+
+    public function getNbVoteNull(): int
+    {
+        return $this->nbVoteNull;
+    }
+
+    public function setNbVoteNull(int $nbVoteNull): self
+    {
+        $this->nbVoteNull = $nbVoteNull;
+
+        return $this;
+    }
+
+    public function getResultVote(): ?string
+    {
+        return $this->resultVote;
+    }
+
+    public function setResultVote(?string $resultVote): self
+    {
+        $this->resultVote = $resultVote;
+
+        return $this;
+    }
+
     /**
      * @return Collection<int, User>
      */
@@ -181,5 +226,22 @@ class Project
     public function getOptions(): Collection
     {
         return $this->options;
+    }
+
+    public function addOption(ProjectOption $option): self
+    {
+        if (!$this->options->contains($option)) {
+            $this->options->add($option);
+            $option->setProject($this);
+        }
+
+        return $this;
+    }
+
+    public function removeOption(ProjectOption $option): self
+    {
+        $this->options->removeElement($option);
+
+        return $this;
     }
 }

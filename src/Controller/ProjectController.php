@@ -121,6 +121,9 @@ class ProjectController extends AbstractController
         $attribute = constant(ProjectVoter::class.'::MOVE'.$status);
         $this->denyAccessUnlessGranted($attribute, $project);
 
+        if (Project::VOTED == $status) {
+        }
+
         $project->setStatus(constant(Project::class.'::'.$status));
         $em->flush();
 
