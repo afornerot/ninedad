@@ -104,11 +104,11 @@ class DynamicAuthenticator extends AbstractAuthenticator
 
         // \phpCAS::setDebug('/tmp/logcas.log');
         \phpCAS::client(
-            CAS_VERSION_2_0, 
-            $this->parameterBag->get('casHost'), 
-            (int) $this->parameterBag->get('casPort'), 
-            $this->parameterBag->get('casPath'), 
-            $url, 
+            CAS_VERSION_2_0,
+            $this->parameterBag->get('casHost'),
+            (int) $this->parameterBag->get('casPort'),
+            $this->parameterBag->get('casPath'),
+            $url,
             false);
 
         \phpCAS::setNoCasServerValidation();

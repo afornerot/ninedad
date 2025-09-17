@@ -31,11 +31,6 @@ class UserType extends AbstractType
             'label' => 'Login',
         ])
 
-        ->add('apikey', TextType::class, [
-            'label' => 'apikey',
-            'required' => false,
-        ])
-
         ->add('avatar', HiddenType::class)
 
         ->add('email', EmailType::class, [
@@ -56,6 +51,7 @@ class UserType extends AbstractType
                 'choice_label' => 'title',
                 'multiple' => true,
                 'attr' => ['class' => 'select2'],
+                'required' => false,
             ]);
         }
 

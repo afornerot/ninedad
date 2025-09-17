@@ -22,7 +22,7 @@ security:
       form_login:
         login_path: app_login
         check_path: app_login
-        enable_csrf: true
+        enable_csrf: false
         csrf_token_id: authenticate
         csrf_parameter: _csrf_token
         default_target_path: /
