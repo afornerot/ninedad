@@ -2,18 +2,17 @@
 
 namespace App\Controller;
 
-use App\Entity\Project;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class UserController extends AbstractController
 {
@@ -127,8 +126,11 @@ class UserController extends AbstractController
     }
 
     #[Route('/user', name: 'app_user_profil')]
-    public function profil(Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $em): Response
+    public function profil(CsrfTokenManagerInterface $csrfTokenManager, Request $request, UserPasswordHasherInterface $passwordHasher, EntityManagerInterface $em): Response
     {
+        $token = $csrfTokenManager->getToken('user')->getValue();
+        dump($token);
+
         $user = $em->getRepository(User::class)->find($this->getUser());
         if (!$user) {
             return $this->redirectToRoute('app_home');
@@ -161,31 +163,5 @@ class UserController extends AbstractController
             'mode' => 'profil',
             'form' => $form,
         ]);
-    }
-
-    #[Route('/user/selectproject', name: 'app_user_selectproject')]
-    public function selectproject(Request $request, EntityManagerInterface $em): JsonResponse
-    {
-        $id = $request->get('id');
-
-        $project = $em->getRepository(Project::class)->find($id);
-        if (!$project) {
-            return new JsonResponse(['status' => 'KO', 'message' => 'ID non fourni'], Response::HTTP_NOT_FOUND);
-        }
-
-        $user = $this->getUser();
-        if (!$user instanceof User) {
-            throw new \LogicException('L\'utilisateur actuel n\'est pas une instance de App\Entity\User.');
-        }
-
-        $projects = $user->getProjects();
-        if (!$projects->contains($project)) {
-            return new JsonResponse(['status' => 'KO', 'message' => 'Projet non autorisée'], Response::HTTP_FORBIDDEN);
-        }
-
-        $user->setProject($project);
-        $em->flush();
-
-        return new JsonResponse(['status' => 'OK', 'message' => 'Projet selectionnée'], Response::HTTP_OK);
     }
 }
