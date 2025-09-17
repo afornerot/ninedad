@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} = {{title}}{% endblock %}
+
+{% block body %}
+    <h1>{{title}}</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form.submit) }}
+        <a href="{{ path(routecancel) }}" class="btn btn-secondary me-5">Annuler</a>
+        {% if mode=="update" and is_granted('DELETE', group) %}
+            <a href="{{ path(routedelete,{id:group.id}) }}" class="btn btn-danger float-end" onclick="return confirm('Confirmez-vous la suppression de cet enregistrement ?')">Supprimer</a>
+        {% endif %}
+
+        {% include('include/error.html.twig') %}
+
+        <div class="row">
+            <div class="col-md-4 mx-auto">
+                <div class="card mt-3">
+                    <div class="card-header">Information</div>
+                    <div class="card-body">
+                        {{ form_row(form.title) }}
+                        {{ form_row(form.dueDate) }}
+                        {{ form_row(form.users) }}
+                        {{ form_row(form.summary) }}
+                    </div>
+                </div>
+
+                {% if mode=="update" %}
+                    {{ render(path("bninefiles_files",{domain:'group',id:group.id, editable:1})) }}                
+
+                    <div class="card mt-3">
+                        <div class="card-header">Timeline</div>
+                        <div class="card-body">
+                            {% include('group/timeline.html.twig') %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if mode=="update" %}
+            <div class="col-md-8 mx-auto">
+                <div class="card mt-3">
+                    <div class="card-header">Pad du Groupe</div>
+                    <div class="card-body">
+                    {{ form_widget(form.description) }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block localscript %}
+    <script>
+        $(document).ready(function() {
+            $("#group_title").focus();
+
+            $('#dataTables').DataTable({
+                columnDefs: [ { "targets": "no-sort", "orderable": false }, { "targets": "no-string", "type" : "num" } ],
+                responsive: true,
+                iDisplayLength: 100,
+                order: [[ 1, "asc" ]]
+            });
+        });
+    </script>
+{% endblock %}

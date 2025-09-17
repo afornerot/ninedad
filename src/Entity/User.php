@@ -45,13 +45,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToMany(targetEntity: Project::class, inversedBy: 'users')]
     private ?Collection $projects;
 
-    #[ORM\ManyToOne()]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?Project $project = null;
+    #[ORM\ManyToMany(targetEntity: Group::class, inversedBy: 'users')]
+    private ?Collection $groups;
 
     public function __construct()
     {
         $this->projects = new ArrayCollection();
+        $this->groups = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -71,21 +71,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
     public function getUserIdentifier(): string
     {
         return (string) $this->username;
     }
 
-    /**
-     * @see UserInterface
-     *
-     * @return list<string>
-     */
     public function getRoles(): array
     {
         $roles = $this->roles;
@@ -95,9 +85,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
-    /**
-     * @param list<string> $roles
-     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -125,9 +112,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @see UserInterface
-     */
     public function eraseCredentials(): void
     {
         // If you store any temporary, sensitive data on the user, clear it here
@@ -194,18 +178,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getProject(): ?Project
+    /**
+     * @return Collection<int, Group>
+     */
+    public function getGroups(): ?Collection
     {
-        if (!$this->projects) {
-            return null;
-        }
-
-        return $this->project;
+        return $this->groups;
     }
 
-    public function setProject(?Project $project): static
+    public function addGroup(Group $group): static
     {
-        $this->project = $project;
+        if (!$this->groups->contains($group)) {
+            $this->groups->add($group);
+        }
+
+        return $this;
+    }
+
+    public function removeGroup(Group $group): static
+    {
+        $this->groups->removeElement($group);
 
         return $this;
     }

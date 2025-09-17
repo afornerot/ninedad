@@ -3,6 +3,7 @@
 namespace App\Security;
 
 use App\Entity\User;
+use App\Repository\GroupRepository;
 use App\Repository\ProjectRepository;
 use Bnine\FilesBundle\Security\AbstractFileVoter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -10,8 +11,9 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 class FileVoter extends AbstractFileVoter
 {
     private ProjectRepository $projectRepository;
+    private GroupRepository $groupRepository;
 
-    public function __construct(ProjectRepository $projectRepository)
+    public function __construct(ProjectRepository $projectRepository, GroupRepository $groupRepository)
     {
         $this->projectRepository = $projectRepository;
     }
@@ -43,6 +45,12 @@ class FileVoter extends AbstractFileVoter
                     return true;
                 }
                 break;
+            case 'group':
+                $group = $this->groupRepository->find($id);
+                if ($group && $group->getUsers()->contains($user)) {
+                    return true;
+                }
+                break;
         }
 
         return false;
@@ -62,6 +70,12 @@ class FileVoter extends AbstractFileVoter
             case 'project':
                 $project = $this->projectRepository->find($id);
                 if ($project && $project->getUsers()->contains($user)) {
+                    return true;
+                }
+                break;
+            case 'group':
+                $group = $this->groupRepository->find($id);
+                if ($group && $group->getUsers()->contains($user)) {
                     return true;
                 }
                 break;

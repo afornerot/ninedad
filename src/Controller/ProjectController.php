@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Project;
+use App\Entity\ProjectOption;
 use App\Form\ProjectType;
 use App\Form\ProjectVotedType;
 use App\Repository\ProjectRepository;
@@ -55,6 +56,20 @@ class ProjectController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($project);
             $em->flush();
+
+            // Création d'option par défaut
+            $option = new ProjectOption();
+            $option->setProject($project);
+            $option->setTitle('Pour');
+            $em->persist($option);
+            $em->flush();
+
+            $option = new ProjectOption();
+            $option->setProject($project);
+            $option->setTitle('Contre');
+            $em->persist($option);
+            $em->flush();
+
             $this->fileService->init('project', $project->getId());
 
             return $this->redirectToRoute($isAdmin ? 'app_admin_project_update' : 'app_user_project_update', ['id' => $project->getId()]);

@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\Group;
+use App\Entity\User;
+use Bnine\MdEditorBundle\Form\Type\MarkdownType;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+class GroupType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+        ->add('submit', SubmitType::class, [
+            'label' => 'Valider',
+            'attr' => ['class' => 'btn btn-success no-print me-1'],
+        ])
+
+        ->add('title', TextType::class, [
+            'label' => 'Titre',
+        ])
+
+        ->add('dueDate', DateType::class, [
+            'label' => 'A Voter pour le',
+            'required' => false,
+            'html5' => true,
+        ])
+
+        ->add('summary', TextareaType::class, [
+            'label' => 'Résumé',
+        ])
+
+        ->add('users', EntityType::class, [
+            'label' => 'Propriétaires',
+            'class' => User::class,
+            'choice_label' => 'username',
+            'multiple' => true,
+            'attr' => ['class' => 'select2'],
+            'required' => false,
+            'by_reference' => false,
+        ]);
+
+        if ('update' == $options['mode']) {
+            $builder
+            ->add('description', MarkdownType::class, [
+                'label' => 'Description du Projet',
+                'markdown_height' => 900,
+            ]);
+        }
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => Group::class,
+            'mode' => 'submit',
+        ]);
+    }
+}
