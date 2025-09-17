@@ -64,7 +64,7 @@
             <div class="card mt-3">
                 <div class="card-header">Pad du Group</div>
                 <div class="card-body">
-                {{ group.description ? group.description|markdown_to_html : "" }}
+                {{ group.description ? group.description|markdown_to_html|nl2br : "" }}
                 </div>
             </div>
         </div>
