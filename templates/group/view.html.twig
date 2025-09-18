@@ -15,6 +15,12 @@
 
         <a href="{{ path(routecancel) }}" class="btn btn-secondary me-5">Retour</a>
 
+        {% if is_granted('CANSUBSCRIBE', group) %}
+            <a href="{{ path(routesubscribe,{id:group.id}) }}" class="btn btn-secondary me-1" onclick="return confirm('Participer à ce groupe ?')">
+                <i class="fas fa-users"></i> Participer à ce groupe
+            </a>
+        {% endif %}
+
         {% if is_granted('MOVETOINACTIVE', group) and group.status=="Actif"%}
             <a href="{{ path(routemove,{id:group.id, status:"INACTIVE"}) }}" class="btn btn-primary me-1" onclick="return confirm('Statut = Inactif ?')">
                 <i class="fas fa-angle-double-right"></i> Statut = Inactif
@@ -39,6 +45,7 @@
                 <div class="card-header">Information</div>
                 <div class="card-body">
                     <b>Titre</b> = {{ group.title }}<br>
+                    <b>Groupe Ouvert</b> = {{ group.open ? "Oui" : "Non" }}<br>
                     <b>A Voter pour le</b> = {{ group.dueDate ? group.dueDate|date("d/m/Y"):"" }}
                 </div>
             </div>
@@ -47,6 +54,15 @@
                 <div class="card-header">Résumé</div>
                 <div class="card-body">
                     {{ group.summary|nl2br }}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">Participants</div>
+                <div class="card-body">
+                    {%for user in group.users%}
+                        {{loop.first ? user.username : ' - '~user.username}}
+                    {%endfor%}
                 </div>
             </div>
 

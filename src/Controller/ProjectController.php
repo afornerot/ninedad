@@ -47,6 +47,7 @@ class ProjectController extends AbstractController
         $project = new Project();
         $project->addUser($this->getUser());
         $project->setStatus(Project::DRAFT);
+        $project->setOpen(true);
 
         $this->denyAccessUnlessGranted(ProjectVoter::SUBMIT, $project);
 
@@ -161,6 +162,25 @@ class ProjectController extends AbstractController
         return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_project_view', ['id' => $project->getId()]);
     }
 
+    #[Route('/admin/project/subscribe/{id}', name: 'app_admin_project_subscribe')]
+    #[Route('/user/project/subscribe/{id}', name: 'app_user_project_subscribe')]
+    public function subscribe(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
+    {
+        $project = $projectRepository->find($id);
+        if (!$project) {
+            throw new NotFoundHttpException('La ressource demandée est introuvable.');
+        }
+
+        $this->denyAccessUnlessGranted(ProjectVoter::CANSUBSCRIBE, $project);
+
+        $project->addUser($this->getUser());
+        $em->flush();
+
+        $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
+
+        return $this->redirectToRoute($isAdmin ? 'app_admin_project' : 'app_user_project_view', ['id' => $project->getId()]);
+    }
+
     #[Route('/admin/project/delete/{id}', name: 'app_admin_project_delete')]
     #[Route('/user/project/delete/{id}', name: 'app_user_project_delete')]
     public function delete(int $id, Request $request, ProjectRepository $projectRepository, EntityManagerInterface $em): Response
@@ -205,6 +225,7 @@ class ProjectController extends AbstractController
             'routecancel' => $isAdmin ? 'app_admin_project' : 'app_home',
             'routedelete' => $isAdmin ? 'app_admin_project_delete' : 'app_user_project_delete',
             'routemove' => $isAdmin ? 'app_admin_project_move' : 'app_user_project_move',
+            'routesubscribe' => $isAdmin ? 'app_admin_project_subscribe' : 'app_user_project_subscribe',
             'project' => $project,
         ]);
     }

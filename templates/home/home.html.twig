@@ -84,7 +84,7 @@
                                     <b>A Voter pour le</b> = {{ project.dueDate|date("d/m/Y") }}<br>
                                 {% endif %}
                                 <b>Nature</b> = {{ project.nature }}<br>
-                                <b>Propriétaires</b> = 
+                                <b>Participants</b> = 
                                 {%for user in project.users%}
                                     {{loop.first ? user.username : ' - '~user.username}}
                                 {%endfor%}

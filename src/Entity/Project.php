@@ -36,6 +36,9 @@ class Project
     #[ORM\Column(type: 'string', length: 20)]
     private string $nature;
 
+    #[ORM\Column(type: 'boolean', nullable: false)]
+    private bool $open;
+
     #[ORM\Column]
     private string $status;
 
@@ -127,6 +130,18 @@ class Project
     public function setNature(string $nature): static
     {
         $this->nature = $nature;
+
+        return $this;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->open;
+    }
+
+    public function setOpen(bool $open): static
+    {
+        $this->open = $open;
 
         return $this;
     }

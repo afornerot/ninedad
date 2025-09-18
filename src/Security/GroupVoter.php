@@ -17,10 +17,11 @@ class GroupVoter extends Voter
     public const MOVETOACTIVE = 'MOVETOACTIVE';
     public const MOVETOINACTIVE = 'MOVETOINACTIVE';
     public const TOME = 'TOME';
+    public const CANSUBSCRIBE = 'CANSUBSCRIBE';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVETOACTIVE, self::MOVETOINACTIVE, self::TOME];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVETOACTIVE, self::MOVETOINACTIVE, self::TOME, self::CANSUBSCRIBE];
 
         return in_array($attribute, $attributes) && $subject instanceof Group;
     }
@@ -76,6 +77,11 @@ class GroupVoter extends Voter
         return $group->getUsers()->contains($user);
     }
 
+    private function canSubscribe(Group $group, User $user): bool
+    {
+        return $group->isOpen() && !$group->getUsers()->contains($user);
+    }
+
     protected function voteOnAttribute(string $attribute, $group, TokenInterface $token): bool
     {
         $user = $token->getUser();
@@ -91,6 +97,8 @@ class GroupVoter extends Voter
             self::MOVETOACTIVE => $this->canMoveToActive($group, $user),
             self::MOVETOINACTIVE => $this->canMoveToInactive($group, $user),
             self::TOME => $this->toMe($group, $user),
+            self::CANSUBSCRIBE => $this->canSubscribe($group, $user),
+
             default => false,
         };
     }

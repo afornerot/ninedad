@@ -7,6 +7,7 @@ use App\Entity\User;
 use Bnine\MdEditorBundle\Form\Type\MarkdownType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -39,6 +40,11 @@ class ProjectType extends AbstractType
             'label' => 'Résumé',
         ])
 
+        ->add('open', CheckboxType::class, [
+            'label' => 'Projet Ouvert',
+            'required' => false,
+        ])
+
         ->add('nature', ChoiceType::class, [
             'label' => 'Nature',
             'choices' => [
@@ -49,7 +55,7 @@ class ProjectType extends AbstractType
         ])
 
         ->add('users', EntityType::class, [
-            'label' => 'Propriétaires',
+            'label' => 'Paticipants',
             'class' => User::class,
             'choice_label' => 'username',
             'multiple' => true,

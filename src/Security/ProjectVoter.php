@@ -19,10 +19,11 @@ class ProjectVoter extends Voter
     public const MOVEVOTED = 'MOVEVOTED';
     public const MOVEARCHIVED = 'MOVEARCHIVED';
     public const TOME = 'TOME';
+    public const CANSUBSCRIBE = 'CANSUBSCRIBE';
 
     protected function supports(string $attribute, $subject): bool
     {
-        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE, self::MOVEVOTED, self::MOVEARCHIVED, self::TOME];
+        $attributes = [self::VIEW, self::SUBMIT, self::UPDATE, self::DELETE, self::MOVEDRAFT, self::MOVETOVOTE, self::MOVEVOTED, self::MOVEARCHIVED, self::TOME, self::CANSUBSCRIBE];
 
         return in_array($attribute, $attributes) && $subject instanceof Project;
     }
@@ -97,6 +98,11 @@ class ProjectVoter extends Voter
         return $project->getUsers()->contains($user);
     }
 
+    private function canSubscribe(Project $project, User $user): bool
+    {
+        return $project->isOpen() && !$project->getUsers()->contains($user);
+    }
+
     protected function voteOnAttribute(string $attribute, $project, TokenInterface $token): bool
     {
         $user = $token->getUser();
@@ -114,6 +120,7 @@ class ProjectVoter extends Voter
             self::MOVEVOTED => $this->canMoveVoted($project, $user),
             self::MOVEARCHIVED => $this->canMoveArchived($project, $user),
             self::TOME => $this->toMe($project, $user),
+            self::CANSUBSCRIBE => $this->canSubscribe($project, $user),
             default => false,
         };
     }

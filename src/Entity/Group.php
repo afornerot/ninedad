@@ -29,6 +29,9 @@ class Group
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description = null;
 
+    #[ORM\Column(type: 'boolean', nullable: false)]
+    private bool $open;
+
     #[ORM\Column]
     private string $status;
 
@@ -91,6 +94,18 @@ class Group
     public function setDescription(?string $description): static
     {
         $this->description = $description;
+
+        return $this;
+    }
+
+    public function isOpen(): bool
+    {
+        return $this->open;
+    }
+
+    public function setOpen(bool $open): static
+    {
+        $this->open = $open;
 
         return $this;
     }
