@@ -57,6 +57,8 @@ class GroupVoter extends Voter
     {
         $hasUser = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER') || $group->getUsers()->contains($user);
         $hasStatus = Group::ACTIVE === $group->getStatus();
+        dump($hasUser);
+        dump($hasStatus);
 
         return $hasUser && $hasStatus;
     }

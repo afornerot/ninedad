@@ -5,26 +5,28 @@
 {%block body%}
     <div class="row">
         <div class="col-md-8">
-            <h2>Projets</h2>
+            <div class="d-flex align-items-center">
+                <h2>Mes Projets</h2>
+                <a href="{{ path('app_user_project_submit') }}" class="btn btn-success rounded-circle ms-3" title="Ajouter un projet"><i class="fas fa-plus" style="-webkit-text-stroke: 1px;"></i></a>
+            </div>
+            
             <ul id="tabProjects" class="nav nav-tabs">
-                <li class="me-5">
-                    <a href="{{ path('app_user_project_submit') }}" class="btn btn-success">Ajouter</a>
-                </li>
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#" data-status="A Voter"">A Voter</a>
+                    <a class="nav-link text-success nav-tome" href="#">Mes Projets</a>
+                </li>                  
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-status="A Voter"">A Voter</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#" data-status="Brouillon">Brouillon</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-status="Voté">Voté</a>
-                </li>
                 <li class="nav-item ms-auto">
-                    <a class="nav-link" href="#" data-status="Archivé">Archivé</a>
+                    <a class="nav-link" href="#" data-status="Voté"><small>Voté</small></a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-success nav-tome" href="#">Mes Projets</a>
-                </li>  
+                    <a class="nav-link" href="#" data-status="Archivé"><small>Archivé</small></a>
+                </li>
+
             </ul>
 
             <div id="containerdraft" data-status="Brouillon" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
@@ -43,7 +45,7 @@
             <div style="display:none">
                 {% for project in projects %}
                     {% if is_granted('VIEW', project) %}
-                        <div class='card cardProject' data-status="{{project.status}}" data-tome="{{is_granted('TOME', project)}}" style='width:300px; margin-right:10px;'>
+                        <div class='card cardProject' data-status="{{project.status}}" data-tome="{{is_granted('TOME', project)}}" style='width:300px; margin-right:10px;;margin-bottom:10px;'>
                             <div class='card-header d-flex justify-content-between align-items-center'>
                                 <h5>{{project.title}}</h5>
 
@@ -95,20 +97,20 @@
         </div>
 
         <div class="col-md-4">
-            <h2>Groupes</h2>
+            <div class="d-flex align-items-center">
+                <h2>Groupes</h2>
+                <a href="{{ path('app_user_group_submit') }}" class="btn btn-success rounded-circle ms-3" title="Ajouter un groupe"><i class="fas fa-plus" style="-webkit-text-stroke: 1px;"></i></a>
+            </div>
             <ul id="tabGroups" class="nav nav-tabs">
-                <li class="me-5">
-                    <a href="{{ path('app_user_group_submit') }}" class="btn btn-success">Ajouter</a>
-                </li>
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#" data-status="Actif"">Actif</a>
-                </li>
+                    <a class="nav-link active text-success nav-tome" href="#">Mes Groupes</a>
+                </li> 
                 <li class="nav-item">
-                    <a class="nav-link" href="#" data-status="Brouillon">Inactif</a>
+                    <a class="nav-link" href="#" data-status="Actif"">Actif</a>
                 </li>
                 <li class="nav-item ms-auto">
-                    <a class="nav-link text-success nav-tome" href="#">Mes Groupes</a>
-                </li>                 
+                    <a class="nav-link" href="#" data-status="Inactif"><small>Inactif</small></a>
+                </li>
             </ul>
 
             <div id="containeractif" data-status="Actif" class='containerGroupStatus d-flex flex-wrap mt-3' style='justify-content: left'>
@@ -121,7 +123,7 @@
             <div style="display:none">
                 {% for group in groups %}
                     {% if is_granted('VIEW', group) %}
-                        <div class='card cardGroup' data-status="{{group.status}}" data-tome="{{is_granted('TOME', group)}}" style='width:300px; margin-right:10px;'>
+                        <div class='card cardGroup' data-status="{{group.status}}" data-tome="{{is_granted('TOME', group)}}" style='width:250px; margin-right:10px;margin-bottom:10px;'>
                             <div class='card-header d-flex justify-content-between align-items-center'>
                                 <h5>{{group.title}}</h5>
 
@@ -156,7 +158,6 @@
 <script>
     $(document).ready(function() {
         // Cacher tous les containers sauf celui actif au chargement
-        let initialStatus = $('#tabProjects .nav-link.active').data('status');
         $('.containerProjectStatus').removeClass("d-flex");
         $('.containerProjectStatus').hide();
 
@@ -170,13 +171,11 @@
             }
         });
 
-        $('.containerProjectStatus[data-status="' + initialStatus + '"]').addClass("d-flex");
-
         $('#tabProjects .nav-link').on('click', function (e) {
             e.preventDefault();
 
             // Gère les onglets actifs
-            $('.nav-link').removeClass('active');
+            $('#tabProjects .nav-link').removeClass('active');
             $(this).addClass('active');
 
             if ($(this).hasClass('nav-tome')) {
@@ -209,12 +208,13 @@
                 $('.containerProjectStatus[data-status="' + status + '"]').addClass("d-flex").show();
             }
         });
+
+        $('#tabProjects .nav-link.active').click();
     }); 
 
 
     $(document).ready(function() {
         // Cacher tous les containers sauf celui actif au chargement
-        let initialStatus = $('#tabGroups .nav-link.active').data('status');
         $('.containerGroupStatus').removeClass("d-flex");
         $('.containerGroupStatus').hide();
 
@@ -228,13 +228,11 @@
             }
         });
 
-        $('.containerGroupStatus[data-status="' + initialStatus + '"]').addClass("d-flex");
-
         $('#tabGroups .nav-link').on('click', function (e) {
             e.preventDefault();
 
             // Gère les onglets actifs
-            $('.nav-link').removeClass('active');
+            $('#tabGroups .nav-link').removeClass('active');
             $(this).addClass('active');
 
             if ($(this).hasClass('nav-tome')) {
@@ -267,7 +265,8 @@
                 $('.containerGroupStatus[data-status="' + status + '"]').addClass("d-flex").show();
             }
         });
+
+        $('#tabGroups .nav-link.active').click();
     });     
 </script>
 {% endblock %}
-

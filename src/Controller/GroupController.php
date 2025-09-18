@@ -119,7 +119,7 @@ class GroupController extends AbstractController
             throw new NotFoundHttpException('La ressource demandée est introuvable.');
         }
 
-        $attribute = constant(GroupVoter::class.'::MOVE'.$status);
+        $attribute = constant(GroupVoter::class.'::MOVETO'.$status);
         $this->denyAccessUnlessGranted($attribute, $group);
 
         $group->setStatus(constant(Group::class.'::'.$status));
