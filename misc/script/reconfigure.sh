@@ -12,4 +12,6 @@ bin/console cache:clear --env=prod
 bin/console d:s:u --force --complete
 bin/console app:init
 
+php bin/console okvpn:cron --demand -vvv > var/log/cron.log &
+
 exec $@

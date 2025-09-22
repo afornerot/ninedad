@@ -5,6 +5,8 @@ USER root
 RUN apk add --no-cache tzdata
 ENV TZ=Europe/Paris
 RUN ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime && echo "Europe/Paris" > /etc/timezone
+RUN echo "* * * * * /app/bin/console okvpn:cron --env=prod" >> /var/spool/cron/crontabs/apache
+RUN chown apache:apache /var/spool/cron/crontabs/apache
 
 COPY ./misc/docker/apache.conf /etc/apache2/conf.d/nine/site.conf
 

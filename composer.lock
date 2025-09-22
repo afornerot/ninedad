@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "31c3ee9a06365c5a9df6f2ed45712eb3",
+    "content-hash": "7ccf2e229494e15518d1e05f278f8844",
     "packages": [
         {
             "name": "apereo/phpcas",
@@ -1460,6 +1460,71 @@
             "time": "2025-01-24T11:45:48+00:00"
         },
         {
+            "name": "dragonmantank/cron-expression",
+            "version": "v3.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/dragonmantank/cron-expression.git",
+                "reference": "8c784d071debd117328803d86b2097615b457500"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/dragonmantank/cron-expression/zipball/8c784d071debd117328803d86b2097615b457500",
+                "reference": "8c784d071debd117328803d86b2097615b457500",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.2|^8.0",
+                "webmozart/assert": "^1.0"
+            },
+            "replace": {
+                "mtdowling/cron-expression": "^1.0"
+            },
+            "require-dev": {
+                "phpstan/extension-installer": "^1.0",
+                "phpstan/phpstan": "^1.0",
+                "phpunit/phpunit": "^7.0|^8.0|^9.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Cron\\": "src/Cron/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Chris Tankersley",
+                    "email": "chris@ctankersley.com",
+                    "homepage": "https://github.com/dragonmantank"
+                }
+            ],
+            "description": "CRON for PHP: Calculate the next or previous run date and determine if a CRON expression is due",
+            "keywords": [
+                "cron",
+                "schedule"
+            ],
+            "support": {
+                "issues": "https://github.com/dragonmantank/cron-expression/issues",
+                "source": "https://github.com/dragonmantank/cron-expression/tree/v3.4.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/dragonmantank",
+                    "type": "github"
+                }
+            ],
+            "time": "2024-10-09T13:47:03+00:00"
+        },
+        {
             "name": "egulias/email-validator",
             "version": "4.0.4",
             "source": {
@@ -2396,6 +2461,73 @@
                 "source": "https://github.com/nette/utils/tree/v4.0.7"
             },
             "time": "2025-06-03T04:55:08+00:00"
+        },
+        {
+            "name": "okvpn/cron-bundle",
+            "version": "1.1.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/vtsykun/cron-bundle.git",
+                "reference": "d927ba44c276be093103a09b44d0dea1d16b6fdf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/vtsykun/cron-bundle/zipball/d927ba44c276be093103a09b44d0dea1d16b6fdf",
+                "reference": "d927ba44c276be093103a09b44d0dea1d16b6fdf",
+                "shasum": ""
+            },
+            "require": {
+                "dragonmantank/cron-expression": "^3.0",
+                "php": ">=7.2",
+                "symfony/framework-bundle": "^4.4 || ^5.4 || ^6.0 || ^7.0"
+            },
+            "suggest": {
+                "symfony/lock": "For locking jobs",
+                "symfony/messenger": "For handle cron jobs in the message queue.",
+                "symfony/process": "For using shell commands"
+            },
+            "type": "symfony-bundle",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.2-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Okvpn\\Bundle\\CronBundle\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Uladzimir Tsykun",
+                    "email": "tsykun314@gmail.com"
+                }
+            ],
+            "description": "Docker friendly Symfony cron bundle for handle scheduled tasks consistently, parallel or across a cluster, like Symfony Messenger",
+            "homepage": "https://github.com/vtsykun/cron-bundle",
+            "keywords": [
+                "Messenger",
+                "cron",
+                "cron-bundle",
+                "cron-locking",
+                "cron-message-queue",
+                "cron-messenger",
+                "schedule",
+                "schedule-bundle",
+                "symfony",
+                "symfony-cron",
+                "symfony-messenger"
+            ],
+            "support": {
+                "email": "tsykun314@gmail.com",
+                "issues": "https://github.com/vtsykun/cron-bundle/issues",
+                "source": "https://github.com/vtsykun/cron-bundle/releases"
+            },
+            "time": "2024-03-29T23:19:05+00:00"
         },
         {
             "name": "oneup/uploader-bundle",
