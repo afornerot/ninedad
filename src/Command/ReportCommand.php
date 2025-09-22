@@ -27,18 +27,6 @@ class ReportCommand extends Command
         parent::__construct();
     }
 
-    public function __invoke(): int
-    {
-        return $this->doRun($this->logger);
-    }
-
-    protected function execute(InputInterface $input, OutputInterface $output): int
-    {
-        $io = new SymfonyStyle($input, $output);
-
-        return $this->doRun($io);
-    }
-
     // Le moteur d'exécution de la commande
     private function doRun(object $traceOutput): int
     {
@@ -59,7 +47,7 @@ class ReportCommand extends Command
                 $markdownContent = $this->generateMarkdownReport($project);
 
                 // Définir un chemin de fichier unique pour chaque projet
-                $reportFilePath = "/tmp/report_{$project->getId()}.md";
+                $reportFilePath = "/app/uploads/report_{$project->getId()}.md";
 
                 // Écriture du fichier Markdown
                 file_put_contents($reportFilePath, $markdownContent);
@@ -111,38 +99,37 @@ class ReportCommand extends Command
     // Génère le rapport au format Markdown
     private function generateMarkdownReport(object $project): string
     {
-        $report = "# Rapport de Projet : {$project->getTitle()}\n\n";
-        $report .= "## Statut\n\n";
-        $report .= "- **Statut du projet** : {$project->getStatus()}\n";
+        $report = "# Projet = {$project->getTitle()}  \n\n";
 
-        // Informations générales
-        $report .= "\n---\n\n";
-        $report .= "## Informations\n\n";
-        $report .= "- **Titre** : {$project->getTitle()}\n";
-        $report .= '- **Projet Ouvert** : '.($project->isOpen() ? 'Oui' : 'Non')."\n";
-        $report .= "- **Nature** : {$project->getNature()}\n";
-        $report .= '- **À Voter pour le** : '.($project->getDueDate() ? $project->getDueDate()->format('d/m/Y') : 'Non spécifié')."\n";
+        $summary = $project->getSummary() ?? '';
+        $summary = preg_replace("/\r\n|\n|\r/", "  \n", $summary);
+        $report .= '>'.$summary."\n\n";
 
-        // Résumé
-        $report .= "\n---\n\n";
-        $report .= "## Résumé\n\n";
-        $report .= "{$project->getSummary()}\n";
-
-        // Participants
-        $report .= "\n---\n\n";
-        $report .= "## Participants\n\n";
+        $report .= "**Statut du projet** = {$project->getStatus()}  \n";
+        $report .= '**Projet Ouvert** : '.($project->isOpen() ? 'Oui' : 'Non')."  \n";
+        $report .= "**Nature** = {$project->getNature()}  \n";
+        $report .= '**À Voter pour le** = '.($project->getDueDate() ? $project->getDueDate()->format('d/m/Y') : 'Non spécifié')."  \n";
+        $report .= '**Participants =**';
         $users = array_map(fn ($user) => $user->getUsername(), $project->getUsers()->toArray());
-        $report .= '- '.implode(' - ', $users)."\n";
+        $report .= ' '.implode(' - ', $users)."  \n";
 
         // Description
-        $report .= "\n---\n\n";
         $report .= "## Description du Projet\n\n";
-        $report .= $project->getDescription();
+        $report .= $this->shiftMarkdownHeadings($project->getDescription() ?? '', 2);
+
+        // Options (si elles existent)
+        if (!empty($project->getOptions())) {
+            $report .= "\n## Options proposées\n\n";
+            foreach ($project->getOptions() as $option) {
+                $report .= "### {$option->getTitle()}\n\n";
+                $report .= "**Pour** :\n\n{$option->getWhyYes()}\n\n";
+                $report .= "**Contre** :\n\n{$option->getWhyNot()}\n\n";
+            }
+        }
 
         // Vote (si le statut est Voté ou Archivé)
         if (in_array($project->getStatus(), ['Voté', 'Archivé'])) {
-            $report .= "\n---\n\n";
-            $report .= "## Résultat du Vote\n\n";
+            $report .= "\n## Résultat du Vote\n\n";
             foreach ($project->getOptions() as $option) {
                 $report .= "- **{$option->getTitle()}** : {$option->getNbVote()} votes\n";
             }
@@ -151,20 +138,17 @@ class ReportCommand extends Command
             $report .= "**Résultat** : {$project->getResultVote()}\n";
         }
 
-        // Options (si elles existent)
-        if (!empty($project->getOptions())) {
-            $report .= "\n---\n\n";
-            $report .= "## Options proposées\n\n";
-            foreach ($project->getOptions() as $option) {
-                $report .= "### {$option->getTitle()}\n\n";
-                $report .= "**Pour** :\n\n{$option->getWhyYes()}\n\n";
-                $report .= "**Contre** :\n\n{$option->getWhyNot()}\n\n";
-            }
-        }
-
         return $report;
     }
 
+    /**
+     * Décale les titres Markdown d'un certain nombre de niveaux.
+     *
+     * @param string $content le contenu Markdown
+     * @param int    $shift   le nombre de '#' à ajouter à chaque titre
+     *
+     * @return string le contenu avec les titres décalés
+     */
     private function shiftMarkdownHeadings(string $content, int $shift): string
     {
         // Crée une chaîne de '##' pour le décalage.
@@ -173,5 +157,17 @@ class ReportCommand extends Command
         // Utilise une regex pour trouver les titres en début de ligne et ajouter le décalage.
         // La regex capture le signe '#', l'espace et le texte du titre.
         return preg_replace('/^(#+)(.*)/m', '$1'.$shiftString.'$2', $content);
+    }
+
+    public function __invoke(): int
+    {
+        return $this->doRun($this->logger);
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $io = new SymfonyStyle($input, $output);
+
+        return $this->doRun($io);
     }
 }
