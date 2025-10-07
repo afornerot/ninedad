@@ -21,6 +21,9 @@ class ProjectOption
     private string $title;
 
     #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $whyYes = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
@@ -54,6 +57,18 @@ class ProjectOption
     public function setTitle(string $title): self
     {
         $this->title = $title;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
 
         return $this;
     }

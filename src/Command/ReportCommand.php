@@ -12,24 +12,32 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpKernel\KernelInterface;
 
-#[AsCron('*/1 * * * *', messenger: true)]
+#[AsCron('0 3 * * *', messenger: true)]
 #[AsCommand(
     name: 'app:report',
     description: 'Report projet in markdown format',
 )]
 class ReportCommand extends Command
 {
+    private string $projectDir;
+
     public function __construct(
         private LoggerInterface $logger,
         private EntityManagerInterface $em,
+        private KernelInterface $kernel,
     ) {
+        $this->projectDir = $kernel->getProjectDir();
         parent::__construct();
     }
 
     // Le moteur d'exécution de la commande
     private function doRun(object $traceOutput): int
     {
+        $fs = new Filesystem();
+        $fs->mkdir($this->projectDir.'/uploads/report');
         $this->doTrace($traceOutput, 'title', 'APP:REPORT');
 
         try {
@@ -47,7 +55,7 @@ class ReportCommand extends Command
                 $markdownContent = $this->generateMarkdownReport($project);
 
                 // Définir un chemin de fichier unique pour chaque projet
-                $reportFilePath = "/app/uploads/report_{$project->getId()}.md";
+                $reportFilePath = $this->projectDir."/uploads/report/report_{$project->getId()}.md";
 
                 // Écriture du fichier Markdown
                 file_put_contents($reportFilePath, $markdownContent);
@@ -130,12 +138,13 @@ class ReportCommand extends Command
         // Vote (si le statut est Voté ou Archivé)
         if (in_array($project->getStatus(), ['Voté', 'Archivé'])) {
             $report .= "\n## Résultat du Vote\n\n";
+            $report .= '**Voté le** = '.($project->getVoteDate() ? $project->getVoteDate()->format('d/m/Y') : 'Non spécifié')."  \n";
             foreach ($project->getOptions() as $option) {
-                $report .= "- **{$option->getTitle()}** : {$option->getNbVote()} votes\n";
+                $report .= "- **{$option->getTitle()}** = {$option->getNbVote()} votes\n";
             }
-            $report .= "- **Votes Blancs** : {$project->getNbVoteWhite()}\n";
-            $report .= "- **Votes Nuls** : {$project->getNbVoteNull()}\n\n";
-            $report .= "**Résultat** : {$project->getResultVote()}\n";
+            $report .= "- **Votes Blancs** = {$project->getNbVoteWhite()}\n";
+            $report .= "- **Votes Nuls** = {$project->getNbVoteNull()}\n\n";
+            $report .= "**Résultat** = {$project->getResultVote()}\n";
         }
 
         return $report;

@@ -6,6 +6,7 @@ use App\Entity\Project;
 use App\Form\Type\ProjectOptionType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -20,6 +21,12 @@ class ProjectVotedType extends AbstractType
         ->add('submit', SubmitType::class, [
             'label' => 'Valider',
             'attr' => ['class' => 'btn btn-success no-print me-1'],
+        ])
+
+        ->add('voteDate', DateType::class, [
+            'label' => 'Voté le',
+            'required' => false,
+            'html5' => true,
         ])
 
         ->add('resultVote', TextareaType::class, [

@@ -45,13 +45,16 @@ class Project
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $dueDate = null;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $voteDate = null;
+
     #[ORM\Column(type: 'integer')]
     private int $nbVoteWhite = 0;
 
     #[ORM\Column(type: 'integer')]
     private int $nbVoteNull = 0;
 
-    #[ORM\Column(type: 'string', nullable: true)]
+    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $resultVote = null;
 
     /**
@@ -166,6 +169,18 @@ class Project
     public function setDueDate(?\DateTimeInterface $dueDate): static
     {
         $this->dueDate = $dueDate;
+
+        return $this;
+    }
+
+    public function getVoteDate(): ?\DateTimeInterface
+    {
+        return $this->voteDate;
+    }
+
+    public function setVoteDate(?\DateTimeInterface $voteDate): static
+    {
+        $this->voteDate = $voteDate;
 
         return $this;
     }

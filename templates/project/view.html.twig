@@ -100,7 +100,7 @@
         <div class="col-md-8 mx-auto">
             {% if project.status=="Voté" or project.status=="Archivé" %}            
                 <div class="card mt-3">
-                    <div class="card-header">Vote</div>
+                    <div class="card-header">Voté le : {{ project.voteDate|date("d/m/Y") }}</div>
                     <div class="card-body">
                         <div class="row" style="font-size:150%">
                             <div class="col-md-6">

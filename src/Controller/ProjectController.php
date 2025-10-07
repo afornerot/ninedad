@@ -139,6 +139,10 @@ class ProjectController extends AbstractController
         $this->denyAccessUnlessGranted($attribute, $project);
 
         if ('VOTED' == $status && Project::ARCHIVED != $project->getStatus()) {
+            if (!$project->getVoteDate()) {
+                $project->setVoteDate(new \DateTime());
+            }
+
             $form = $this->createForm(ProjectVotedType::class, $project);
             $form->handleRequest($request);
 
@@ -214,6 +218,7 @@ class ProjectController extends AbstractController
         }
 
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
+        $this->fileService->init('project', $project->getId());
 
         $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
 
