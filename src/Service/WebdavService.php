@@ -31,7 +31,6 @@ class WebdavService
 
         $webdavTarget = $this->webdavUrl.'/'.ltrim($remoteTargetPath, '/');
         $filename = basename($localFilePath);
-        echo $webdavTarget."\n";
 
         $this->logger->info(sprintf("Tentative d'envoi WebDAV de %s vers %s", $filename, $webdavTarget));
 
@@ -52,7 +51,7 @@ class WebdavService
         }
 
         $errorOutput = $process->getErrorOutput();
-        echo '=================='.$errorOutput;
+
         // Gestion de l'erreur 404 courante : le répertoire cible n'existe pas.
         if (str_contains($errorOutput, '404 Not Found')) {
             $this->logger->warning('Répertoire cible WebDAV non trouvé. Tentative de création...');
@@ -79,7 +78,7 @@ class WebdavService
             return true;
         }
 
-        $webdavTarget = $this->webdavUrl.ltrim($directoryName, '/');
+        $webdavTarget = $this->webdavUrl.'/'.ltrim($directoryName, '/');
 
         $command = [
             'curl',
