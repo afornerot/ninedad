@@ -98,7 +98,7 @@ class ImportDaddyCommand extends Command
 
             // 1. Création ou récupération du Projet voté
             $projectTitleTrimmed = trim($projectTitle);
-            if ('voted' != $projectStatus) {
+            if ('voted' != $projectStatus || !$votedAt) {
                 continue;
             }
 

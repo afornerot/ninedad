@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\Project;
 use App\Service\WebdavService; // Import du service
 use Doctrine\ORM\EntityManagerInterface;
 use Okvpn\Bundle\CronBundle\Attribute\AsCron;
@@ -48,7 +49,7 @@ class ReportCommand extends Command
 
         try {
             // 1. GÉNÉRATION DES RAPPORTS
-            $projects = $this->em->getRepository("App\Entity\Project")->findAll();
+            $projects = $this->em->getRepository("App\Entity\Project")->findBy(['status' => Project::VOTED]);
 
             if (empty($projects)) {
                 $this->doTrace($traceOutput, 'info', 'Aucun projet trouvé pour générer un rapport.');
@@ -61,7 +62,7 @@ class ReportCommand extends Command
                 $markdownContent = $this->generateMarkdownReport($project);
 
                 // Définir un chemin de fichier unique pour chaque projet
-                $reportFilePath = $reportDirectory."/report_{$project->getId()}.md";
+                $reportFilePath = $reportDirectory.'/'.$project->getVoteDate()->format('Ymd').'-DAD-'.sprintf('%04d', $project->getId()).'.md';
 
                 // Écriture du fichier Markdown
                 file_put_contents($reportFilePath, $markdownContent);
