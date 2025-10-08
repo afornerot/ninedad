@@ -15,7 +15,10 @@ parameters:
   etherpadUrl: "%env(resolve:ETHERPAD_URL)%"
   etherpadInternalUrl: "%env(resolve:ETHERPAD_INTERNALURL)%"
   etherpadApiKey: "%env(resolve:ETHERPAD_APIKEY)%"
-
+  webdavActivate: "%env(resolve:WEBDAV_ACTIVATE)%"
+  webdavUrl: "%env(resolve:WEBDAV_URL)%"
+  webdavUser: "%env(resolve:WEBDAV_USER)%"
+  webdavPassword: "%env(resolve:WEBDAV_PASSWORD)%"
 services:
   _defaults:
     autowire: true # Automatically injects dependencies in your services.

@@ -1,9 +1,8 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Command;
 
+use App\Service\WebdavService; // Import du service
 use Doctrine\ORM\EntityManagerInterface;
 use Okvpn\Bundle\CronBundle\Attribute\AsCron;
 use Psr\Log\LoggerInterface;
@@ -13,7 +12,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\Finder\Finder;
+use Symfony\Component\HttpKernel\KernelInterface; // Import du Finder
+
+// Import pour les objets FileInfo
 
 #[AsCron('0 3 * * *', messenger: true)]
 #[AsCommand(
@@ -23,11 +25,14 @@ use Symfony\Component\HttpKernel\KernelInterface;
 class ReportCommand extends Command
 {
     private string $projectDir;
+    // Chemin cible sur Nextcloud
+    private const REMOTE_REPORT_DIR = '/Cadoles%20Commun/DAD';
 
     public function __construct(
         private LoggerInterface $logger,
         private EntityManagerInterface $em,
         private KernelInterface $kernel,
+        private WebdavService $webdavService, // Injection du service WebDAV
     ) {
         $this->projectDir = $kernel->getProjectDir();
         parent::__construct();
@@ -37,11 +42,12 @@ class ReportCommand extends Command
     private function doRun(object $traceOutput): int
     {
         $fs = new Filesystem();
-        $fs->mkdir($this->projectDir.'/uploads/report');
+        $reportDirectory = $this->projectDir.'/uploads/report';
+        $fs->mkdir($reportDirectory);
         $this->doTrace($traceOutput, 'title', 'APP:REPORT');
 
         try {
-            // Récupérer les données de tous les projets
+            // 1. GÉNÉRATION DES RAPPORTS
             $projects = $this->em->getRepository("App\Entity\Project")->findAll();
 
             if (empty($projects)) {
@@ -55,21 +61,61 @@ class ReportCommand extends Command
                 $markdownContent = $this->generateMarkdownReport($project);
 
                 // Définir un chemin de fichier unique pour chaque projet
-                $reportFilePath = $this->projectDir."/uploads/report/report_{$project->getId()}.md";
+                $reportFilePath = $reportDirectory."/report_{$project->getId()}.md";
 
                 // Écriture du fichier Markdown
                 file_put_contents($reportFilePath, $markdownContent);
 
                 $this->doTrace($traceOutput, 'success', "Rapport généré avec succès pour le projet #{$project->getId()} dans le fichier ".$reportFilePath);
             }
+
+            // 2. ENVOI DES RAPPORTS VERS WEBDAV
+            $this->sendReportsToWebDAV($traceOutput, $reportDirectory);
         } catch (\Exception $e) {
-            $this->doTrace($traceOutput, 'error', 'Une erreur est survenue lors de la génération du rapport.');
+            $this->doTrace($traceOutput, 'error', 'Une erreur est survenue lors de la génération ou de l\'envoi du rapport.');
             $this->doTrace($traceOutput, 'error', $e->getMessage());
 
             return Command::FAILURE;
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Envoie tous les fichiers Markdown du répertoire local vers WebDAV.
+     */
+    private function sendReportsToWebDAV(object $traceOutput, string $localReportDir): void
+    {
+        $this->doTrace($traceOutput, 'info', 'Démarrage de l\'envoi des rapports vers Nextcloud...');
+
+        $finder = new Finder();
+        try {
+            $finder->files()->in($localReportDir)->name('*.md');
+        } catch (\InvalidArgumentException $e) {
+            $this->doTrace($traceOutput, 'warning', "Le répertoire de rapports est vide ou n'existe pas. Rien à envoyer.");
+
+            return;
+        }
+
+        // Le chemin cible doit être sans le slash final (le service s'en charge)
+        $remoteBasePath = trim(self::REMOTE_REPORT_DIR, '/');
+
+        /** @var \SplFileInfo $file */
+        foreach ($finder as $file) {
+            echo $file;
+            $localPath = $file->getRealPath();
+            $remoteTargetPath = $remoteBasePath.'/'.$file->getFilename();
+
+            $success = $this->webdavService->uploadFile($localPath, $remoteTargetPath);
+
+            if ($success) {
+                $this->doTrace($traceOutput, 'success', "Upload réussi de {$file->getFilename()} vers {$remoteTargetPath}.");
+            } else {
+                $this->doTrace($traceOutput, 'error', "Échec de l'upload de {$file->getFilename()}.");
+            }
+        }
+
+        $this->doTrace($traceOutput, 'title', 'Opération d\'archivage WebDAV terminée.');
     }
 
     // Fonction de façade pour le traçage
@@ -110,6 +156,7 @@ class ReportCommand extends Command
         $report = "# Projet = {$project->getTitle()}  \n\n";
 
         $summary = $project->getSummary() ?? '';
+        // Utilise deux espaces + saut de ligne pour un retour à la ligne forcé en Markdown
         $summary = preg_replace("/\r\n|\n|\r/", "  \n", $summary);
         $report .= '>'.$summary."\n\n";
 

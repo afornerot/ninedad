@@ -23,16 +23,14 @@ services:
     ports:
       - "8008:80"
     volumes:
-      - ./src:/app/src:delegated
-      - ./templates:/app/templates:delegated
-      - ./config:/app/config:delegated
       - ./public/uploads:/app/public/uploads:delegated
       - ./uploads:/app/uploads:delegated
+      - ./templates:/app/templates:delegated
+      - ./config:/app/config:delegated
+      - ./src:/app/src:delegated
       - ./misc:/app/misc:delegated
       - ./public/lib:/app/public/lib:delegated
       - ./.env.local:/app/.env.local
-      - ./vendor:/app/vendor:delegated
-      - ./public/bundles:/app/public/bundles:delegated
 
   etherpad:
     image: etherpad/etherpad:latest

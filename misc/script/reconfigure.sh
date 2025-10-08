@@ -7,11 +7,10 @@ cd ${DIR}
 cd ../..
 DIR=$(pwd)
 
-bin/console cache:clear --env=dev
-bin/console cache:clear --env=prod
+bin/console cache:clear
 bin/console d:s:u --force --complete
 bin/console app:init
 
-php bin/console okvpn:cron --demand -vvv > var/log/cron.log &
+bin/console okvpn:cron --demand -vvv > var/log/cron.log &
 
 exec $@
