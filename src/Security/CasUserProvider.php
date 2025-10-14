@@ -42,7 +42,7 @@ class CasUserProvider implements UserProviderInterface
     /**
      * Charge un utilisateur par son identifiant CAS et autosubmit autoupdate en fonction des attributs CAS
      */
-    public function loadUserByIdentifierAndAttributes(string $identifier, array $attributes): UserInterface
+    public function loadUserByIdentifierAndCASAttributes(string $identifier, array $attributes): UserInterface
     {
         // Charger l'utilisateur existant depuis la base de données
         $user = $this->userRepository->findOneBy(['username' => $identifier]);
@@ -59,6 +59,31 @@ class CasUserProvider implements UserProviderInterface
         }
 
         $user->setEmail($attributes[$this->parameterBag->get('casMail')] ?? null);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    /**
+     * Charge un utilisateur par son identifiant CAS et autosubmit autoupdate en fonction des attributs CAS
+     */
+    public function loadUserByIdentifierAndOIDCAttributes(string $identifier, array $attributes): UserInterface
+    {
+        // Charger l'utilisateur existant depuis la base de données
+        $user = $this->userRepository->findOneBy(['username' => $identifier]);
+
+        if (!$user) {
+            // Créer un nouvel utilisateur avec les attributs CAS
+            $user = new User();
+            $user->setUsername($identifier);
+            $user->setPassword(Uuid::uuid4()->toString());
+            $user->setRoles(['ROLE_USER']);
+
+            // Persister l'utilisateur en base si nécessaire
+            $this->em->persist($user);
+        }
+
+        $user->setEmail($attributes[$this->parameterBag->get('oidcMailAttribute')] ?? null);
         $this->em->flush();
 
         return $user;

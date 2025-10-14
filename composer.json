@@ -16,6 +16,7 @@
         "doctrine/orm": "^3.3",
         "friendsofsymfony/rest-bundle": "^3.8",
         "guzzlehttp/guzzle": "^7.9",
+        "jumbojett/openid-connect-php": "^1.0",
         "league/commonmark": "^2.7",
         "okvpn/cron-bundle": "^1.1",
         "oneup/uploader-bundle": "^5.0",
