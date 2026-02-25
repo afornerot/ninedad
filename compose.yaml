@@ -21,7 +21,7 @@ services:
     depends_on: 
       - mariadb
     ports:
-      - "8008:80"
+      - "8015:80"
     volumes:
       - ./public/uploads:/app/public/uploads:delegated
       - ./uploads:/app/uploads:delegated
@@ -43,7 +43,7 @@ services:
       - API_KEY=changeme
       - AUTHENTICATION_METHOD=apikey      
     ports:
-      - "9001:9001"
+      - "9015:9001"
     volumes:
       - ./volume/etherpad/data:/opt/etherpad-lite/var
       - ./volume/etherpad/settings:/opt/etherpad-lite/settings
@@ -54,4 +54,4 @@ services:
     container_name: ninedad-adminer
     restart: always
     ports:
-      - 6088:8080
+      - 6015:8080
