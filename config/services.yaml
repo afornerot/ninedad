@@ -19,6 +19,13 @@ parameters:
   webdavUrl: "%env(resolve:WEBDAV_URL)%"
   webdavUser: "%env(resolve:WEBDAV_USER)%"
   webdavPassword: "%env(resolve:WEBDAV_PASSWORD)%"
+  oidcIssuer: "%env(resolve:OIDC_ISSUER)%"
+  oidcClientId: "%env(resolve:OIDC_CLIENTID)%"
+  oidcClientSecret: "%env(resolve:OIDC_CLIENTSECRET)%"
+  oidcRedirectUri: "%env(resolve:OIDC_REDIRECTURI)%"
+  oidcMailAttribute: "%env(resolve:OIDC_MAILATTRIBUTE)%"
+  oidcUsernameAttribute: "%env(resolve:OIDC_USERNAMEATTRIBUTE)%"
+
 services:
   _defaults:
     autowire: true # Automatically injects dependencies in your services.

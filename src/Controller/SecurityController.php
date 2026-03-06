@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Jumbojett\OpenIDConnectClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -28,5 +29,31 @@ class SecurityController extends AbstractController
     public function logout(): void
     {
         throw new \LogicException('This method can be blank - it will be intercepted by the logout key on your firewall.');
+    }
+
+    #[Route('/auth/callback', name: 'app_auth_callback')]
+    public function callback(): Response
+    {
+        $oidc = new OpenIDConnectClient(
+            $this->getParameter('oidcIssuer'),
+            $this->getParameter('oidcClientId'),
+            $this->getParameter('oidcClientSecret')
+        );
+
+        $oidc->setRedirectURL($this->generateUrl('app_auth_callback', [], 0)); // URL absolue
+        $oidc->addScope(['openid', 'profile', 'email']);
+
+        // Cette ligne déclenche l'échange du "code" contre le "token"
+        if ($oidc->authenticate()) {
+            $userInfo = $oidc->requestUserInfo();
+
+            // 1. Ici, vous devez gérer votre session Symfony
+            // Ex: $session->set('user_email', $userInfo->email);
+
+            // 2. Une fois authentifié, on redirige enfin vers la Home
+            return $this->redirectToRoute('app_home');
+        }
+
+        return new Response("Erreur d'authentification", 403);
     }
 }

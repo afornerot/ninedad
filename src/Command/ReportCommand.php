@@ -53,7 +53,7 @@ class ReportCommand extends Command
 
         try {
             // Creation du repertoire d'archivage Nextcloud
-            $this->createWebDAVDirectory();
+            $this->createWebDAVDirectory($traceOutput);
 
             // Generation des rapports md
             $projects = $this->em->getRepository("App\Entity\Project")->findBy(['status' => Project::VOTED]);
@@ -87,7 +87,7 @@ class ReportCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function createWebDAVDirectory()
+    private function createWebDAVDirectory(object $traceOutput)
     {
         if (!$this->parameterBag->get('webdavActivate')) {
             return true;

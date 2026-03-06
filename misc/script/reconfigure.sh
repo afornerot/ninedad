@@ -8,9 +8,10 @@ cd ../..
 DIR=$(pwd)
 
 bin/console cache:clear
-bin/console d:s:u --force --complete
+bin/console d:s:u --force
 bin/console app:init
 
+mkdir -p var/log
 bin/console okvpn:cron --demand -vvv > var/log/cron.log &
 
 exec $@
