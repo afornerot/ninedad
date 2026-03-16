@@ -39,8 +39,6 @@ class FileVoter extends AbstractFileVoter
             return true;
         }
 
-        dump($domain);
-
         switch ($domain) {
             case 'project':
                 $project = $this->projectRepository->find($id);
@@ -50,9 +48,7 @@ class FileVoter extends AbstractFileVoter
                 break;
 
             case 'group':
-                dump('group');
                 $group = $this->groupRepository->find($id);
-                dump($group);
                 if ($group && $group->getUsers()->contains($user)) {
                     return true;
                 }
