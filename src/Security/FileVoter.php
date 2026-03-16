@@ -16,6 +16,7 @@ class FileVoter extends AbstractFileVoter
     public function __construct(ProjectRepository $projectRepository, GroupRepository $groupRepository)
     {
         $this->projectRepository = $projectRepository;
+        $this->groupRepository = $groupRepository;
     }
 
     protected function canView(string $domain, $id, TokenInterface $token): bool
@@ -38,6 +39,8 @@ class FileVoter extends AbstractFileVoter
             return true;
         }
 
+        dump($domain);
+
         switch ($domain) {
             case 'project':
                 $project = $this->projectRepository->find($id);
@@ -45,8 +48,11 @@ class FileVoter extends AbstractFileVoter
                     return true;
                 }
                 break;
+
             case 'group':
+                dump('group');
                 $group = $this->groupRepository->find($id);
+                dump($group);
                 if ($group && $group->getUsers()->contains($user)) {
                     return true;
                 }
