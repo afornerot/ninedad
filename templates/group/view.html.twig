@@ -80,10 +80,25 @@
             <div class="card mt-3">
                 <div class="card-header">Pad du Group</div>
                 <div class="card-body">
-                {{ group.description ? group.description|markdown_to_html|nl2br : "" }}
+                    <div class="markdown-raw" style="display:none">{{ group.description }}</div>
+                    <div class="markdown-view"></div>
                 </div>
             </div>
         </div>
     </div>
 {% endblock %}
 
+{% block localscript %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.markdown-raw').forEach(function(rawElement) {
+                var content = rawElement.textContent;
+                var target = rawElement.nextElementSibling;
+                if (target && content.trim().length > 0) {
+                    // breaks: true permet de conserver les retours à la ligne simples
+                    target.innerHTML = marked.parse(content, {breaks: true, gfm: true});
+                }
+            });
+        });
+    </script>
+{% endblock %}

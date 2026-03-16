@@ -66,8 +66,14 @@
                                                 <a href="{{ path(routeupdateoption,{idproject:project.id,id:option.id}) }}" class="me-2"><i class="fas fa-file fa-2x"></i></a>
                                             </td>
                                             <td>{{option.title}}</td>
-                                            <td>{{option.whyYes?option.whyYes|markdown_to_html|nl2br:""}}</td>
-                                            <td>{{option.whyNot?option.whyNot|markdown_to_html|nl2br:""}}</td>
+                                            <td>
+                                                <div class="markdown-raw" style="display:none">{{ option.whyYes }}</div>
+                                                <div class="markdown-view"></div>
+                                            </td>
+                                            <td>
+                                                <div class="markdown-raw" style="display:none">{{ option.whyNot }}</div>
+                                                <div class="markdown-view"></div>
+                                            </td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -90,6 +96,16 @@
 
 {% block localscript %}
     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.markdown-raw').forEach(function(rawElement) {
+                var content = rawElement.textContent;
+                var target = rawElement.nextElementSibling;
+                if (target && content.trim().length > 0) {
+                    target.innerHTML = marked.parse(content, {breaks: true, gfm: true});
+                }
+            });
+        });
+
         $(document).ready(function() {
             $("#project_title").focus();
 

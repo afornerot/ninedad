@@ -121,18 +121,22 @@
                 </div>
             {% endif %}
 
-            <div style="display:flex;" class="mt-3">
+            {% set flexdirection = (project.options|length > 2) ? "flex-direction: column;" : "flex-direction: row;" %}
+
+            <div style="display:flex; {{ flexdirection }}" class="mt-3">
                 {% for option in project.options %}
                     <div class="card" style="flex:1 1 0">
                         <center><h2>{{ option.title }}</h2></center>
                         <div style="display:flex;">
                             <div style="flex:auto; padding:10px;">
                                 <center><i class="fas fa-plus"></i></center>
-                                {{option.whyYes?option.whyYes|markdown_to_html|nl2br:""}}
+                                <div class="markdown-raw" style="display:none">{{ option.whyYes }}</div>
+                                <div class="markdown-view"></div>
                             </div>
                             <div style="flex:auto; padding:10px;">
                                 <center><i class="fas fa-minus"></i></center>
-                                {{option.whyNot?option.whyNot|markdown_to_html|nl2br:""}}
+                                <div class="markdown-raw" style="display:none">{{ option.whyNot }}</div>
+                                <div class="markdown-view"></div>
                             </div>
                         </div>
                     </div>
@@ -141,10 +145,25 @@
             <div class="card mt-3">
                 <div class="card-header">Description du Projet</div>
                 <div class="card-body">
-                {{ project.description ? project.description|markdown_to_html|nl2br: "" }}
+                    <div class="markdown-raw" style="display:none">{{ project.description }}</div>
+                    <div class="markdown-view"></div>
                 </div>
             </div>
         </div>
     </div>
 {% endblock %}
 
+{% block localscript %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.markdown-raw').forEach(function(rawElement) {
+                var content = rawElement.textContent;
+                var target = rawElement.nextElementSibling;
+                if (target && content.trim().length > 0) {
+                    // breaks: true permet de conserver les retours à la ligne simples
+                    target.innerHTML = marked.parse(content, {breaks: true, gfm: true});
+                }
+            });
+        });
+    </script>
+{% endblock %}

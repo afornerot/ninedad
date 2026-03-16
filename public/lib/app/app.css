@@ -110,3 +110,22 @@ content {
 small {
     font-size: 80%;
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+table th,
+table td {
+    padding: 0.5rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+table thead th {
+    background-color: var(--bs-light);
+    font-weight: bold;
+    vertical-align: bottom;
+}
