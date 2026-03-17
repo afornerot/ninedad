@@ -130,3 +130,11 @@ table thead th {
     font-weight: bold;
     vertical-align: bottom;
 }
+
+h1,
+h2,
+h3,
+strong,
+b {
+    color: var(--bs-yellow);
+}
