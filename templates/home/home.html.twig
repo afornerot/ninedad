@@ -23,10 +23,6 @@
                 <li class="nav-item ms-auto">
                     <a class="nav-link" href="#" data-status="Voté"><small>Voté</small></a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-status="Archivé"><small>Archivé</small></a>
-                </li>
-
             </ul>
 
             <div id="containerdraft" data-status="Brouillon" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
@@ -168,6 +164,13 @@
 
             if ($container.length) {
                 $container.append($card);
+            }
+
+            if(status==="Archivé"){
+                const $container = $('.containerProjectStatus[data-status="Voté"]')
+                if ($container.length) {
+                    $container.append($card);
+                }
             }
         });
 
