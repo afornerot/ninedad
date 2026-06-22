@@ -24,6 +24,11 @@ class OptionType extends AbstractType
             'label' => 'Titre',
         ])
 
+        ->add('Description', MarkdownType::class, [
+            'label' => 'Description',
+            'markdown_height' => 200,
+        ])
+
         ->add('whyYes', MarkdownType::class, [
             'label' => 'Pourquoi Voter Pour',
             'markdown_height' => 200,

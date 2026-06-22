@@ -187,6 +187,7 @@ class ReportCommand extends Command
             $report .= "\n## Options proposées\n\n";
             foreach ($project->getOptions() as $option) {
                 $report .= "### {$option->getTitle()}\n\n";
+                $report .= $option->getDescription() ?? "**Description** :\n\n{$option->getDescription()}\n\n";
                 $report .= "**Pour** :\n\n{$option->getWhyYes()}\n\n";
                 $report .= "**Contre** :\n\n{$option->getWhyNot()}\n\n";
             }
