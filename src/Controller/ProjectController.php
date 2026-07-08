@@ -47,7 +47,7 @@ class ProjectController extends AbstractController
         $project = new Project();
         $project->addUser($this->getUser());
         $project->setStatus(Project::DRAFT);
-        $project->setOpen(true);
+        $project->setOpen(false);
 
         $this->denyAccessUnlessGranted(ProjectVoter::SUBMIT, $project);
 

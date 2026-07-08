@@ -121,12 +121,24 @@
                 </div>
             {% endif %}
 
+            <div class="card mt-3">
+                <div class="card-header">Description du Projet</div>
+                <div class="card-body">
+                    <div class="markdown-raw" style="display:none">{{ project.description }}</div>
+                    <div class="markdown-view"></div>
+                </div>
+            </div>
+
             {% set flexdirection = (project.options|length > 2) ? "flex-direction: column;" : "flex-direction: row;" %}
 
             <div style="display:flex; {{ flexdirection }}" class="mt-3">
                 {% for option in project.options %}
-                    <div class="card" style="flex:1 1 0">
+                    <div class="card p-3" style="flex:1 1 0">
                         <center><h2>{{ option.title }}</h2></center>
+                        {% if option.description %}
+                            <div class="markdown-raw" style="display:none">{{ option.description }}</div>
+                            <div class="markdown-view"></div>
+                        {% endif %}
                         <div style="display:flex;">
                             <div style="width:50%; padding:10px;">
                                 <center><i class="fas fa-plus"></i></center>
@@ -141,14 +153,7 @@
                         </div>
                     </div>
                 {% endfor %}
-            </div>
-            <div class="card mt-3">
-                <div class="card-header">Description du Projet</div>
-                <div class="card-body">
-                    <div class="markdown-raw" style="display:none">{{ project.description }}</div>
-                    <div class="markdown-view"></div>
-                </div>
-            </div>
+            </div>            
         </div>
     </div>
 {% endblock %}

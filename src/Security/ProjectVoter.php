@@ -30,6 +30,13 @@ class ProjectVoter extends Voter
 
     private function canView(Project $project, User $user): bool
     {
+        if (Project::DRAFT === $project->getStatus() && !$project->isOpen()) {
+            $hasMaster = $user->hasRole('ROLE_ADMIN') || $user->hasRole('ROLE_MASTER');
+            $hasUser = $project->getUsers()->contains($user);
+
+            return $hasMaster || $hasUser;
+        }
+
         return true;
     }
 
