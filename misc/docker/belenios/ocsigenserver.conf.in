@@ -1,0 +1,91 @@
+<!-- -*- Mode: Xml -*- -->
+<!--
+  Configuration Belenios « prod-like » pour ninedad :
+   - bind 0.0.0.0:8001 (joignable via le réseau docker + port publié)
+   - stockage persistant sous _VARDIR_ (volume docker)
+   - envoi de mail réel via BELENIOS_SENDMAIL (msmtp -> mailpit)
+   - auth admin/service = password persistant (allowsignups) pour l'API headless
+   - auth votants = CAS (à pointer sur le CAS partagé avec ninedad)
+  _VARDIR_ / _RUNDIR_ / _SHAREDIR_ sont substitués au démarrage par run-server.sh.
+-->
+<ocsigen>
+
+  <server>
+
+    <port>8001</port>
+
+    <mimefile>_SHAREDIR_/mime.types</mimefile>
+
+    <logdir>_VARDIR_/log</logdir>
+    <datadir>_VARDIR_/lib</datadir>
+
+    <uploaddir>_VARDIR_/upload</uploaddir>
+
+    <maxuploadfilesize>5120kB</maxuploadfilesize>
+    <maxconnected>500</maxconnected>
+
+    <commandpipe>_RUNDIR_/ocsigenserver_command</commandpipe>
+
+    <charset>utf-8</charset>
+
+    <extension name="staticmod"/>
+    <extension name="redirectmod"/>
+
+    <extension name="ocsipersist">
+      <database file="_VARDIR_/lib/ocsidb"/>
+    </extension>
+
+    <extension name="eliom"/>
+
+    <host charset="utf-8" hostfilter="*" defaulthostname="localhost">
+      <site path="static" charset="utf-8">
+        <static dir="_SHAREDIR_/static" cache="0"/>
+      </site>
+      <eliom name="belenios">
+        <public-url prefix="http://localhost:8001"/>
+        <domain name="ninedad.local"/>
+        <maxrequestbodysizeinmemory value="1048576"/>
+        <maxmailsatonce value="1000"/>
+        <tos uri="http://localhost:8001/terms-of-service.html"/>
+
+        <server
+            mail="belenios@ninedad.local"
+            return-path="belenios@ninedad.local"
+            name="Ninedad - Urne Belenios"
+            senderid="ninedad"
+            />
+
+        <!-- Votants : OIDC via l'IdP partagé avec ninedad (SSO). -->
+        <auth-export name="oidc" descr="Connexion Ninedad">
+          <oidc server="http://172.28.0.1:9000" client_id="belenios" client_secret="belenios-secret"/>
+        </auth-export>
+
+        <!-- Admins humains : même OIDC. -->
+        <auth name="oidc"><oidc server="http://172.28.0.1:9000" client_id="belenios" client_secret="belenios-secret"/></auth>
+
+        <!-- Compte de service API (BeleniosClient) : password persistant, headless.
+             Inscription autorisée pour créer le compte « service » une fois. -->
+        <auth name="local"><password db="local_passwords" allowsignups="true"/></auth>
+
+        <source file="_SHAREDIR_/belenios.tar.gz"/>
+        <logo file="_SHAREDIR_/static/placeholder.png" mime-type="image/png"/>
+        <default-group group="Ed25519"/>
+        <nh-group group="Ed25519"/>
+        <share dir="_SHAREDIR_"/>
+
+        <storage backend="filesystem">
+          <uuid length="14"/>
+          <spool dir="_VARDIR_/spool"/>
+          <accounts dir="_VARDIR_/accounts"/>
+          <map from="local_passwords" to="_VARDIR_/password_db.csv"/>
+        </storage>
+
+        <credentials-server allowed="^http://localhost:8001/$"/>
+        <credentials-client allowed="^http://localhost:8001/"/>
+        <grace-period/>
+      </eliom>
+    </host>
+
+  </server>
+
+</ocsigen>

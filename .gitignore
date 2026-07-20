@@ -17,6 +17,7 @@ phpstan.neon
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 /volume
+/misc/belenios
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php

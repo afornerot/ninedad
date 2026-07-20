@@ -12,7 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
 class Project
 {
     public const DRAFT = 'Brouillon';
-    public const TOVOTE = 'A Voter';
+    public const READY = 'Prêt';
+    public const VOTING = 'Vote en cours';
     public const VOTED = 'Voté';
     public const ARCHIVED = 'Archivé';
     public const NATURE_COLLECTIVE = 'Collective';
@@ -48,6 +49,26 @@ class Project
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $voteDate = null;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $voteDuration = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $beleniosUuid = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $beleniosUrl = null;
+
+    // Trustees volontaires (votants s'étant déclarés) ; figé une fois le nombre requis atteint.
+    #[ORM\Column(type: 'boolean')]
+    private bool $trusteesLocked = false;
+
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class)]
+    #[ORM\JoinTable(name: 'project_trustee_volunteer')]
+    private Collection $trusteeVolunteers;
+
     #[ORM\Column(type: 'integer')]
     private int $nbVoteWhite = 0;
 
@@ -82,6 +103,43 @@ class Project
         $this->users = new ArrayCollection();
         $this->timelines = new ArrayCollection();
         $this->options = new ArrayCollection();
+        $this->trusteeVolunteers = new ArrayCollection();
+    }
+
+    public function isTrusteesLocked(): bool
+    {
+        return $this->trusteesLocked;
+    }
+
+    public function setTrusteesLocked(bool $trusteesLocked): static
+    {
+        $this->trusteesLocked = $trusteesLocked;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getTrusteeVolunteers(): Collection
+    {
+        return $this->trusteeVolunteers;
+    }
+
+    public function addTrusteeVolunteer(User $user): static
+    {
+        if (!$this->trusteeVolunteers->contains($user)) {
+            $this->trusteeVolunteers->add($user);
+        }
+
+        return $this;
+    }
+
+    public function removeTrusteeVolunteer(User $user): static
+    {
+        $this->trusteeVolunteers->removeElement($user);
+
+        return $this;
     }
 
     public function getId(): ?int
@@ -183,6 +241,55 @@ class Project
         $this->voteDate = $voteDate;
 
         return $this;
+    }
+
+    public function getVoteDuration(): ?int
+    {
+        return $this->voteDuration;
+    }
+
+    public function setVoteDuration(?int $voteDuration): static
+    {
+        $this->voteDuration = $voteDuration;
+
+        return $this;
+    }
+
+    public function getBeleniosUuid(): ?string
+    {
+        return $this->beleniosUuid;
+    }
+
+    public function setBeleniosUuid(?string $beleniosUuid): static
+    {
+        $this->beleniosUuid = $beleniosUuid;
+
+        return $this;
+    }
+
+    public function getBeleniosUrl(): ?string
+    {
+        return $this->beleniosUrl;
+    }
+
+    public function setBeleniosUrl(?string $beleniosUrl): static
+    {
+        $this->beleniosUrl = $beleniosUrl;
+
+        return $this;
+    }
+
+    /**
+     * Fin du vote = début (dueDate) + durée (voteDuration jours). Informatif.
+     */
+    public function getVoteEndDate(): ?\DateTimeInterface
+    {
+        if (null === $this->dueDate || null === $this->voteDuration) {
+            return null;
+        }
+
+        return \DateTime::createFromInterface($this->dueDate)
+            ->add(new \DateInterval('P'.$this->voteDuration.'D'));
     }
 
     public function getNbVoteWhite(): int

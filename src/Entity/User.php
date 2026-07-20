@@ -42,6 +42,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Email(message: 'Veuillez entrer un email valide.')]
     private ?string $email = null;
 
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $beleniosAccountId = null;
+
     #[ORM\ManyToMany(targetEntity: Project::class, inversedBy: 'users')]
     private ?Collection $projects;
 
@@ -150,6 +153,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getBeleniosAccountId(): ?int
+    {
+        return $this->beleniosAccountId;
+    }
+
+    public function setBeleniosAccountId(?int $beleniosAccountId): static
+    {
+        $this->beleniosAccountId = $beleniosAccountId;
 
         return $this;
     }

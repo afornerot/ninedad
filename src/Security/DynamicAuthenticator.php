@@ -143,6 +143,9 @@ class DynamicAuthenticator extends AbstractAuthenticator
         // L'URI de redirection doit correspondre à celle configurée chez le fournisseur OIDC
         $oidc->setRedirectURL($this->parameterBag->get('oidcRedirectUri'));
 
+        // Demande les scopes nécessaires pour récupérer username + email au userinfo.
+        $oidc->addScope(['openid', 'profile', 'email']);
+
         // Lance le processus d'authentification (redirections, etc.)
         $oidc->authenticate();
 

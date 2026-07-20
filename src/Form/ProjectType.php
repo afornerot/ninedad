@@ -10,6 +10,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -31,9 +32,16 @@ class ProjectType extends AbstractType
         ])
 
         ->add('dueDate', DateType::class, [
-            'label' => 'A Voter pour le',
+            'label' => 'Début du vote le',
             'required' => false,
             'html5' => true,
+            'widget' => 'single_text',
+        ])
+
+        ->add('voteDuration', IntegerType::class, [
+            'label' => 'Durée du vote (jours)',
+            'required' => false,
+            'attr' => ['min' => 1],
         ])
 
         ->add('summary', TextareaType::class, [

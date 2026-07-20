@@ -2,7 +2,7 @@ services:
   mariadb:
     image: mariadb
     container_name: ninedad-mariadb
-    restart: unless-stopped  
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: changeme
       MYSQL_DATABASE: ninedad
@@ -16,10 +16,24 @@ services:
       context: .
       dockerfile: ./misc/docker/Dockerfile
     container_name: ninedad
-    restart: unless-stopped  
+    restart: unless-stopped
     image: reg.cadoles.com/envole/ninedad
-    depends_on: 
+    depends_on:
       - mariadb
+    environment:
+      MODE_AUTH: "OIDC"
+      MAILER_DSN: "smtp://mailpit:1025"
+      OIDC_ISSUER: "http://172.28.0.1:9000"
+      OIDC_CLIENTID: "ninedad"
+      OIDC_CLIENTSECRET: "ninedad-secret"
+      OIDC_REDIRECTURI: "http://localhost:8015/"
+      OIDC_MAILATTRIBUTE: "email"
+      OIDC_USERNAMEATTRIBUTE: "preferred_username"
+      BELENIOS_API_URL: "http://belenios:8001"
+      BELENIOS_PUBLIC_URL: "http://localhost:8001"
+      BELENIOS_AUTH_SERVICE: "local"
+      BELENIOS_API_USER: "service"
+      BELENIOS_API_PASSWORD: "changeme"
     ports:
       - "8015:80"
     volumes:
@@ -41,7 +55,7 @@ services:
       - TITLE=Mon Etherpad
       - DEFAULT_PAD_TEXT=Bienvenue dans Etherpad!
       - API_KEY=changeme
-      - AUTHENTICATION_METHOD=apikey      
+      - AUTHENTICATION_METHOD=apikey
     ports:
       - "9015:9001"
     volumes:
@@ -55,3 +69,67 @@ services:
     restart: always
     ports:
       - 6015:8080
+
+  idp:
+    build: https://github.com/scottbass3/oidc-test-idp.git#master
+    container_name: ninedad-idp
+    restart: unless-stopped
+    environment:
+      IDP_ISSUER: http://172.28.0.1:9000
+      IDP_ADDR: ":9000"
+      IDP_DB_PATH: /data/idp.db
+      IDP_SEED_PATH: /seed/seed.yaml
+      IDP_ALLOW_INSECURE: "true"
+    ports:
+      - "9000:9000"
+    volumes:
+      - idp-data:/data
+      - ./misc/docker/oidc/seed.yaml:/seed/seed.yaml:ro
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: ninedad-mailpit
+    restart: unless-stopped
+    ports:
+      - "8026:8025"
+
+  belenios:
+    # Image figée poussée sur le registry (cf. `make belenios-update`) ; le bloc `build`
+    # sert de repli si on construit localement depuis les sources (misc/belenios).
+    # `docker compose pull belenios` récupère l'image sans avoir besoin des sources.
+    image: ${BELENIOS_IMAGE:-reg.cadoles.com/cadoles/ninedad-belenios:3.3.0}
+    build:
+      context: ./misc/belenios
+      dockerfile: ../docker/belenios/Dockerfile
+    container_name: ninedad-belenios
+    restart: unless-stopped
+    depends_on:
+      - mailpit
+    # Réseau bridge partagé : app -> http://belenios:8001 ; navigateur -> http://localhost:8001.
+    environment:
+      BELENIOS_CONFIG: /home/belenios/config/ocsigenserver.conf.in
+      BELENIOS_VARDIR: /home/belenios/data
+      BELENIOS_SENDMAIL: /usr/local/bin/belenios-sendmail
+      BELENIOS_SMTP_HOST: mailpit
+      BELENIOS_SMTP_PORT: "1025"
+      BELENIOS_MAIL_FROM: belenios@ninedad.local
+    ports:
+      - "8001:8001"
+    volumes:
+      - belenios-data:/home/belenios/data # stockage persistant (élections, comptes, password_db)
+      - ./misc/docker/belenios/ocsigenserver.conf.in:/home/belenios/config/ocsigenserver.conf.in:ro
+      - ./misc/docker/belenios/sendmail.sh:/usr/local/bin/belenios-sendmail:ro
+
+volumes:
+  belenios-data:
+  idp-data:
+
+# Réseau à subnet/passerelle FIXES : l'issuer OIDC pointe sur la passerelle (172.28.0.1 = l'host),
+# joignable à l'identique par le navigateur (port publié) et par les conteneurs (route directe,
+# pas de forwarding LAN). Indépendant du WiFi/DHCP -> l'issuer ne change plus jamais.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+          gateway: 172.28.0.1

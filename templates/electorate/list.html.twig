@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} = {{title}}{% endblock %}
+
+{% block body %}
+    <h1>{{title}}</h1>
+
+    <p class="text-muted">
+        Chaque nature de vote a une catégorie d'électeurs. La liste électorale d'un vote est
+        constituée des utilisateurs de la catégorie correspondant à sa nature.
+    </p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Nature</th><th>Électeurs</th><th>Trustees min (N)</th><th>Quorum (k)</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for electorate in electorates %}
+                <tr>
+                    <td><b>{{ electorate.nature }}</b></td>
+                    <td>{{ electorate.users|length }}</td>
+                    <td>{{ electorate.trusteeCount }}</td>
+                    <td>{{ electorate.quorum }}</td>
+                    <td>
+                        <a href="{{ path('app_admin_electorate_edit', {nature: electorate.nature}) }}" class="btn btn-success btn-sm">
+                            <i class="fas fa-pen"></i> Modifier
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

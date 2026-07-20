@@ -1,0 +1,49 @@
+# Seed de l'IdP OIDC de test (scottbass3/oidc-test-idp), appliqué au premier boot (DB vide).
+# Fournit deux utilisateurs et deux clients : un pour ninedad, un pour l'urne Belenios.
+# Auth passwordless : à la connexion on choisit un compte dans la liste.
+
+users:
+  - username: admin
+    email: admin@ninedad.local
+    email_verified: true
+    first_name: Admin
+    last_name: Ninedad
+    claims:
+      role: admin
+
+  - username: alice
+    email: alice@ninedad.local
+    email_verified: true
+    first_name: Alice
+    last_name: Anderson
+    claims:
+      role: admin
+
+  - username: bob
+    email: bob@ninedad.local
+    email_verified: true
+    first_name: Bob
+    last_name: Brown
+    claims:
+      role: user
+
+clients:
+  # Application ninedad (Symfony / jumbojett). Redirection = racine de l'app.
+  - id: ninedad
+    secret: ninedad-secret
+    auth_method: client_secret_basic
+    redirect_uris:
+      - http://localhost:8015/
+    response_types: [code]
+    grant_types: [authorization_code, refresh_token]
+    access_token_type: jwt
+
+  # Urne Belenios. Redirection OIDC = {public-url}/auth/oidc.
+  - id: belenios
+    secret: belenios-secret
+    auth_method: client_secret_basic
+    redirect_uris:
+      - http://localhost:8001/auth/oidc
+    response_types: [code]
+    grant_types: [authorization_code, refresh_token]
+    access_token_type: jwt

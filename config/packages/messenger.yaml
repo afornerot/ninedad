@@ -21,7 +21,9 @@ framework:
             messenger.bus.default: []
 
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+            # Emails envoyés en synchrone (pas de worker messenger requis) : les liens trustees
+            # doivent partir immédiatement. Repasser en async si un worker messenger:consume tourne.
+            # Symfony\Component\Mailer\Messenger\SendEmailMessage: async
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
 

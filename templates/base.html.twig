@@ -96,12 +96,25 @@
                                 <i class="fas fa-building fa-fw"></i>
                                 <span>Projets</span>
                             </a>
+
+                            <a href="{{ path('app_admin_electorate') }}" title="Électorats">
+                                <i class="fas fa-users-line fa-fw"></i>
+                                <span>Électorats</span>
+                            </a>
                       </div>
                     </sidebar>
                 {% endif %}
             {% endif %}
 
             <content style="margin: 0px auto; {{ (maxwidth is defined ? "max-width:"~maxwidth~"px;":"") }}">
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible mt-3" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
                 {% block body %}
                 {% endblock %}
             </content>

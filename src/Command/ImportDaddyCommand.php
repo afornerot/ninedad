@@ -220,7 +220,7 @@ class ImportDaddyCommand extends Command
      */
     private function validateStatus(?string $status): string
     {
-        $validStatuses = [Project::DRAFT, Project::TOVOTE, Project::VOTED, Project::ARCHIVED];
+        $validStatuses = [Project::DRAFT, Project::READY, Project::VOTING, Project::VOTED, Project::ARCHIVED];
         $status = trim((string) $status);
 
         return in_array($status, $validStatuses) ? $status : Project::DRAFT;

@@ -9,6 +9,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -35,6 +36,13 @@ class UserType extends AbstractType
 
         ->add('email', EmailType::class, [
             'label' => 'Email',
+        ])
+
+        ->add('beleniosAccountId', IntegerType::class, [
+            'label' => 'Identifiant de compte Belenios',
+            'required' => false,
+            'help' => 'Nécessaire pour être propriétaire des votes créés. Connectez-vous à l\'urne, ouvrez <a href="http://localhost:8001/admin#profile" target="_blank">votre profil Belenios</a> et recopiez le numéro de compte affiché.',
+            'help_html' => true,
         ]);
 
         if ('profil' != $options['mode']) {

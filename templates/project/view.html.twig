@@ -21,14 +21,25 @@
             </a>
         {% endif %}
 
-        {% if is_granted('MOVETOVOTE', project) and project.status=="Brouillon"%}
-            <a href="{{ path(routemove,{id:project.id, status:"TOVOTE"}) }}" class="btn btn-primary me-1" onclick="return confirm('Statut = à Voter ?')">
-                <i class="fas fa-angle-double-right"></i> Statut = à Voter
+        {% if is_granted('CANVOTE', project) %}
+            <a href="{{ path(routevote,{id:project.id}) }}" class="btn btn-success me-1">
+                <i class="fas fa-check-to-slot"></i> Voter
             </a>
         {% endif %}
-        {% if is_granted('MOVEVOTED', project) and project.status=="A Voter" %}
-            <a href="{{ path(routemove,{id:project.id, status:"VOTED"}) }}" class="btn btn-primary me-1" onclick="return confirm('Statut = Voté ?')">
-                <i class="fas fa-angle-double-right"></i> Statut = Voté
+
+        {% if is_granted('MOVEREADY', project) and project.status=="Brouillon"%}
+            <a href="{{ path(routemove,{id:project.id, status:"READY"}) }}" class="btn btn-primary me-1" onclick="return confirm('Publier la proposition et préparer le vote (statut = Prêt) ?')">
+                <i class="fas fa-angle-double-right"></i> Statut = Prêt
+            </a>
+        {% endif %}
+        {% if is_granted('MOVEVOTING', project) and project.status=="Prêt" %}
+            <a href="{{ path(routemove,{id:project.id, status:"VOTING"}) }}" class="btn btn-primary me-1" onclick="return confirm('Ouvrir l’urne et démarrer le vote ?')">
+                <i class="fas fa-angle-double-right"></i> Ouvrir le vote
+            </a>
+        {% endif %}
+        {% if is_granted('MOVEVOTED', project) and project.status=="Vote en cours" %}
+            <a href="{{ path(routemove,{id:project.id, status:"VOTED"}) }}" class="btn btn-primary me-1" onclick="return confirm('Importer le résultat du dépouillement ?')">
+                <i class="fas fa-angle-double-right"></i> Importer le résultat
             </a>
         {% endif %}
         {% if is_granted('MOVEARCHIVED', project) and project.status=="Voté" %}
@@ -42,19 +53,9 @@
                 Supprimer
             </a>
         {% endif %}
-        {% if is_granted('MOVEDRAFT', project) and project.status=="A Voter"%}
+        {% if is_granted('MOVEDRAFT', project) and project.status=="Prêt"%}
             <a href="{{ path(routemove,{id:project.id, status:"DRAFT"}) }}" class="btn btn-warning me-1 float-end" onclick="return confirm('Statut = Brouillon ?')">
                 <i class="fas fa-angle-double-left"></i> Statut = Brouillon
-            </a>
-        {% endif %}
-        {% if is_granted('MOVETOVOTE', project) and project.status=="Voté"%}
-            <a href="{{ path(routemove,{id:project.id, status:"TOVOTE"}) }}" class="btn btn-warning me-1 float-end" onclick="return confirm('Statut = à Voter ?')">
-                <i class="fas fa-angle-double-left"></i> Statut = à Voter
-            </a>
-        {% endif %}
-        {% if is_granted('MOVEVOTED', project) and project.status=="Archivé"%}
-            <a href="{{ path(routemove,{id:project.id, status:"VOTED"}) }}" class="btn btn-warning me-1 float-end" onclick="return confirm('Statut = Voté ?')">
-                <i class="fas fa-angle-double-left"></i> Statut = Voté
             </a>
         {% endif %}
     </div>
@@ -67,7 +68,14 @@
                     <b>Titre</b> = {{ project.title }}<br>
                     <b>Projet Ouvert</b> = {{ project.open ? "Oui" : "Non" }}<br>
                     <b>Nature</b> = {{ project.nature }}<br>
-                    <b>A Voter pour le</b> = {{ project.dueDate ? project.dueDate|date("d/m/Y"):"" }}
+                    <b>Début du vote le</b> = {{ project.dueDate ? project.dueDate|date("d/m/Y"):"" }}<br>
+                    <b>Durée du vote</b> = {{ project.voteDuration ? project.voteDuration ~ " jour(s)" : "" }}
+                    {% if project.status=="Vote en cours" and project.voteEndDate %}
+                        <br><b>Fin du vote le</b> = {{ project.voteEndDate|date("d/m/Y") }}
+                        {% if date() > project.voteEndDate %}
+                            <br><span class="badge bg-warning text-dark">Vote clos — en attente de dépouillement</span>
+                        {% endif %}
+                    {% endif %}
                 </div>
             </div>
 
@@ -86,6 +94,81 @@
                     {%endfor%}
                 </div>
             </div>
+
+            {% if project.status=="Prêt" and not project.trusteesLocked %}
+                <div class="card mt-3">
+                    <div class="card-header">Trustees — recrutement ({{ project.trusteeVolunteers|length }} volontaire(s), min {{ trusteeCount }})</div>
+                    <div class="card-body">
+                        <small class="text-muted">
+                            Des volontaires parmi les électeurs détiendront chacun une part de la
+                            clé. Un administrateur valide ensuite la liste (plus il y a de
+                            trustees que le quorum, plus on tolère une perte de clé).
+                        </small>
+                        {% if is_granted('CANVOLUNTEER', project) %}
+                            <div class="mt-2">
+                                <a href="{{ path(routetrustee,{id:project.id}) }}" class="btn btn-primary btn-sm" onclick="return confirm('Vous porter volontaire comme trustee de ce vote ?')">
+                                    <i class="fas fa-hand-paper"></i> Je me porte volontaire
+                                </a>
+                            </div>
+                        {% endif %}
+                        {% if is_granted('VALIDATETRUSTEES', project) %}
+                            <div class="mt-2">
+                                <a href="{{ path(routetrusteevalidate,{id:project.id}) }}" class="btn btn-success btn-sm" onclick="return confirm('Valider cette liste de trustees et envoyer les liens de cérémonie ?')">
+                                    <i class="fas fa-check"></i> Valider la liste des trustees
+                                </a>
+                            </div>
+                        {% endif %}
+                        <ul class="list-group list-group-flush mt-2">
+                            {% for v in project.trusteeVolunteers %}
+                                <li class="list-group-item px-0">{{ v.username }}</li>
+                            {% else %}
+                                <li class="list-group-item px-0 text-muted">Aucun volontaire pour l'instant.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if trusteeLinks is not empty %}
+                <div class="card mt-3">
+                    <div class="card-header">
+                        {% if project.status=="Prêt" %}
+                            Trustees — cérémonie des clés
+                            {% if trusteesReady %}
+                                <span class="badge bg-success">clé prête</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">en attente</span>
+                            {% endif %}
+                        {% else %}
+                            Trustees — déchiffrement
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted">
+                            {% if project.status=="Prêt" %}
+                                Un lien personnel de génération de clé a été envoyé par email à
+                                chaque associé (le lien est secret, ne pas le partager).
+                                L'ouverture du vote sera possible une fois tous prêts.
+                            {% else %}
+                                Un lien personnel de déchiffrement a été envoyé à chaque associé
+                                (quorum requis pour publier le résultat).
+                            {% endif %}
+                        </small>
+                        <ul class="list-group list-group-flush mt-2">
+                            {% for t in trusteeLinks %}
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span>{{ t.address }}</span>
+                                    {% if t.done %}
+                                        <span class="badge bg-success">fait</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">à faire</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endif %}
 
             {{ render(path("bninefiles_files",{domain:'project',id:project.id, editable:0})) }}                
 

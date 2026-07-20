@@ -13,9 +13,12 @@
             <ul id="tabProjects" class="nav nav-tabs">
                 <li class="nav-item">
                     <a class="nav-link text-success nav-tome" href="#">Mes Projets</a>
-                </li>                  
+                </li>
                 <li class="nav-item">
-                    <a class="nav-link active" href="#" data-status="A Voter"">A Voter</a>
+                    <a class="nav-link active" href="#" data-status="Vote en cours">Vote en cours</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-status="Prêt">Prêt</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#" data-status="Brouillon">Brouillon</a>
@@ -28,8 +31,11 @@
             <div id="containerdraft" data-status="Brouillon" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
             <h3 style="width:100%">Brouillon</h3>
             </div>
-            <div id="containervoted" data-status="A Voter" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
-            <h3 style="width:100%">A Voter</h3>
+            <div id="containerready" data-status="Prêt" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
+            <h3 style="width:100%">Prêt</h3>
+            </div>
+            <div id="containervoting" data-status="Vote en cours" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
+            <h3 style="width:100%">Vote en cours</h3>
             </div>
             <div id="containertovote" data-status="Voté" class='containerProjectStatus d-flex flex-wrap mt-3' style='justify-content: left'>
             <h3 style="width:100%">Voté</h3>
@@ -77,7 +83,7 @@
                             <div class='card-footer' style="line-height:14px">
                                 <small><em>
                                 {% if project.dueDate %}
-                                    <b>A Voter pour le</b> = {{ project.dueDate|date("d/m/Y") }}<br>
+                                    <b>Début du vote le</b> = {{ project.dueDate|date("d/m/Y") }}<br>
                                 {% endif %}
                                 <b>Nature</b> = {{ project.nature }}<br>
                                 <b>Participants</b> = 
