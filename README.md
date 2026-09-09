@@ -1,6 +1,6 @@
 # NineDad
 
-Outil d'aide à la décision collaboratif pour les audits RSE (Responsabilité Sociale des Entreprises). NineDad facilite la proposition, la discussion, le vote et la documentation des initiatives de Numérique Responsable (NR) au sein des organisations.
+Outil d'aide à la décision collaboratif NineDad facilite la proposition, la discussion, le vote et la documentation des initiatives de Numérique Responsable (NR) au sein des organisations.
 
 ## Fonctionnalités
 
