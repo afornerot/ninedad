@@ -1,4 +1,4 @@
-# NineDad
+# Ninedad
 
 Outil d'aide à la décision collaboratif. Ninedad facilite la proposition, la discussion, le vote et la documentation des initiatives au sein des organisations.
 
@@ -19,8 +19,8 @@ Outil d'aide à la décision collaboratif. Ninedad facilite la proposition, la d
 
 ```bash
 # Cloner le projet
-git clone https://github.com/afornerot/ninedad.git
-cd ninedad
+git clone https://github.com/afornerot/Ninedad.git
+cd Ninedad
 
 # Créer le fichier .env.local (voir section Configuration)
 cp .env .env.local
@@ -43,7 +43,7 @@ chown -R 82:82 public/uploads uploads
 Éditer le fichier `.env.local` avant de démarrer les containers :
 
 ```env
-DATABASE_URL="mysql://user:pass@db:3306/ninedad"
+DATABASE_URL="mysql://user:pass@db:3306/Ninedad"
 MODE_AUTH=SQL|CAS|OIDC
 ```
 
@@ -81,13 +81,13 @@ docker-compose down
 
 ```bash
 # Clear cache
-docker exec ninedad bin/console cache:clear
+docker exec Ninedad bin/console cache:clear
 
 # Mise à jour schéma BDD (si besoin)
-docker exec ninedad bin/console d:s:u --force
+docker exec Ninedad bin/console d:s:u --force
 
 # Logs
-docker logs -f ninedad
+docker logs -f Ninedad
 ```
 
 ## License
