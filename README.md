@@ -1,14 +1,15 @@
 # NineDad
 
-Application de gestion de labels NR (Numérique Responsable) pour l'audit RSE.
+Outil d'aide à la décision collaboratif pour les audits RSE (Responsabilité Sociale des Entreprises). NineDad facilite la proposition, la discussion, le vote et la documentation des initiatives de Numérique Responsable (NR) au sein des organisations.
 
 ## Fonctionnalités
 
-- Gestion des thématiques, axes prioritaires (PA) et actions TIR
-- Évaluation de la maturité selon plusieurs niveaux
-- Gestion documentaire (DMR) par action
-- Génération de rapports et exports
-- Système de partage par token pour accès lecture seule
+- **Projets collaboratifs** : Création et gestion de projets NR avec participants, échéances et descriptions markdown
+- **Système de vote** : Workflow de vote structuré (Brouillon → À voter → Voté → Archivé) avec options de vote et arguments pour/contre
+- **Gestion par groupes** : Organisation thématique avec pads collaboratifs (Etherpad)
+- **Suivi chronologique** : Historique complet de toutes les modifications apportées aux projets
+- **Génération de rapports** : Rapports markdown automatiques uploadés vers Nextcloud
+- **Partage sécurisé** : Liens à token pour accès lecture seule
 
 ## Prérequis
 
@@ -75,14 +76,6 @@ docker-compose down
 
 - Application : [http://localhost:8000](http://localhost:8000)
 - Adminer (base de données) : [http://localhost:8080](http://localhost:8080)
-
-### Création d'un lien de partage
-
-1. Se connecter en admin
-2. Aller dans **Partage** > Créer un lien
-3. Copier le lien généré
-
-Le lien donne un accès lecture seule au dossier.
 
 ## Commandes utiles
 
