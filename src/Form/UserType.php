@@ -4,11 +4,11 @@ namespace App\Form;
 
 use App\Entity\Project;
 use App\Entity\User;
+use Bnine\FilesBundle\Form\Type\IconUploadType;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -21,6 +21,8 @@ class UserType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $user = $builder->getData();
+
         $builder
         ->add('submit', SubmitType::class, [
             'label' => 'Valider',
@@ -31,7 +33,18 @@ class UserType extends AbstractType
             'label' => 'Login',
         ])
 
-        ->add('avatar', HiddenType::class)
+        ->add('avatar', IconUploadType::class, [
+            'label' => 'Avatar',
+            'icon_label' => 'Modifier',
+            'icon_empty_preview' => 'medias/avatar/noavatar.png',
+            'icon_domain' => 'avatar',
+            'icon_entity_id' => $user instanceof User ? ($user->getId() ?? 0) : 0,
+            'crop' => true,
+            'crop_min_size' => 150,
+            'crop_ratio' => '1/1',
+            'preview_max_height' => 100,
+            'img_class' => 'bigavatar',
+        ])
 
         ->add('email', EmailType::class, [
             'label' => 'Email',
@@ -64,10 +77,7 @@ class UserType extends AbstractType
                 'first_options' => ['label' => 'Mot de Passe', 'attr' => ['class' => 'form-control', 'style' => 'margin-bottom:15px', 'autocomplete' => 'new-password']],
                 'second_options' => ['label' => 'Confirmer Mot de Passe', 'attr' => ['class' => 'form-control', 'style' => 'margin-bottom:15px']],
                 'constraints' => [
-                    new Regex([
-                        'pattern' => '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/',
-                        'message' => 'Le mot de passe doit contenir au moins 8 caractères, une lettre majuscule, une lettre minuscule et un caractère spécial.',
-                    ]),
+                    new Regex(pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,}$/', message: 'Le mot de passe doit contenir au moins 8 caractères, une lettre majuscule, une lettre minuscule et un caractère spécial.'),
                 ],
             ]);
         }

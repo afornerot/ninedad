@@ -16,11 +16,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class GroupController extends AbstractController
 {
-    private FileService $fileService;
-
-    public function __construct(FileService $fileService)
+    public function __construct(private readonly FileService $fileService)
     {
-        $this->fileService = $fileService;
     }
 
     #[Route('/admin/group', name: 'app_admin_group')]
@@ -56,7 +53,7 @@ class GroupController extends AbstractController
             $em->persist($group);
             $em->flush();
 
-            $this->fileService->init('group', $group->getId());
+            $this->fileService->init('group', (string) $group->getId());
 
             return $this->redirectToRoute($isAdmin ? 'app_admin_group_update' : 'app_user_group_update', ['id' => $group->getId()]);
         }

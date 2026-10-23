@@ -8,13 +8,13 @@ use Symfony\Component\Process\Process;
 
 class WebdavService
 {
-    private bool $webdavActivate;
-    private string $webdavUrl;
-    private string $webdavUser;
-    private string $webdavPass;
+    private readonly bool $webdavActivate;
+    private readonly string $webdavUrl;
+    private readonly string $webdavUser;
+    private readonly string $webdavPass;
 
     public function __construct(
-        private LoggerInterface $logger,
+        private readonly LoggerInterface $logger,
         ParameterBagInterface $parameterBag,
     ) {
         $this->webdavActivate = $parameterBag->get('webdavActivate');

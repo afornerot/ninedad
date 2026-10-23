@@ -11,6 +11,8 @@ bin/console cache:clear
 bin/console d:s:u --force
 bin/console app:init
 
+bin/console assets:install public
+
 mkdir -p var/log
 bin/console okvpn:cron --demand -vvv > var/log/cron.log &
 

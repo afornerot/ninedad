@@ -18,8 +18,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class RoleCommand extends Command
 {
     public function __construct(
-        private EntityManagerInterface $em,
-        private UserRepository $userRepository,
+        private readonly EntityManagerInterface $em,
+        private readonly UserRepository $userRepository,
     ) {
         parent::__construct();
     }

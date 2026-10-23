@@ -18,11 +18,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ProjectController extends AbstractController
 {
-    private FileService $fileService;
-
-    public function __construct(FileService $fileService)
+    public function __construct(private readonly FileService $fileService)
     {
-        $this->fileService = $fileService;
     }
 
     #[Route('/admin/project', name: 'app_admin_project')]
@@ -71,7 +68,7 @@ class ProjectController extends AbstractController
             $em->persist($option);
             $em->flush();
 
-            $this->fileService->init('project', $project->getId());
+            $this->fileService->init('project', (string) $project->getId());
 
             return $this->redirectToRoute($isAdmin ? 'app_admin_project_update' : 'app_user_project_update', ['id' => $project->getId()]);
         }
@@ -218,7 +215,7 @@ class ProjectController extends AbstractController
         }
 
         $this->denyAccessUnlessGranted(ProjectVoter::VIEW, $project);
-        $this->fileService->init('project', $project->getId());
+        $this->fileService->init('project', (string) $project->getId());
 
         $isAdmin = str_starts_with($request->attributes->get('_route'), 'app_admin');
 

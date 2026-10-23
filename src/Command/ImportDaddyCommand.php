@@ -21,11 +21,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class ImportDaddyCommand extends Command
 {
-    private EntityManagerInterface $entityManager;
-
-    public function __construct(EntityManagerInterface $entityManager)
+    public function __construct(private readonly EntityManagerInterface $entityManager)
     {
-        $this->entityManager = $entityManager;
         parent::__construct();
     }
 
@@ -131,7 +128,7 @@ class ImportDaddyCommand extends Command
 
                     if (!empty($votedAt)) {
                         try {
-                        } catch (\Exception $e) {
+                        } catch (\Exception) {
                             $io->warning(sprintf('Date voted_at invalide pour le projet "%s": %s', $projectTitleTrimmed, $votedAt));
                         }
                     }

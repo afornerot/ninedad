@@ -110,7 +110,7 @@ class ProjectVoter extends Voter
         return $project->isOpen() && !$project->getUsers()->contains($user);
     }
 
-    protected function voteOnAttribute(string $attribute, $project, TokenInterface $token): bool
+    protected function voteOnAttribute(string $attribute, $project, TokenInterface $token, ?\Symfony\Component\Security\Core\Authorization\Voter\Vote $vote = null): bool
     {
         $user = $token->getUser();
         if (!$user instanceof User) {

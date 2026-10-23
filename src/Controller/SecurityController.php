@@ -54,6 +54,6 @@ class SecurityController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
-        return new Response("Erreur d'authentification", 403);
+        return new Response("Erreur d'authentification", \Symfony\Component\HttpFoundation\Response::HTTP_FORBIDDEN);
     }
 }

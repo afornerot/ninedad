@@ -26,18 +26,18 @@ use Symfony\Component\HttpKernel\KernelInterface; // Import du Finder
 )]
 class ReportCommand extends Command
 {
-    private string $projectDir;
+    private readonly string $projectDir;
     // Chemin cible sur Nextcloud
     private const REMOTE_REPORT_DIR = '/Cadoles%20Commun/DAD';
 
     private bool $webdavDirectory;
 
     public function __construct(
-        private LoggerInterface $logger,
-        private EntityManagerInterface $em,
-        private KernelInterface $kernel,
-        private ParameterBagInterface $parameterBag,
-        private WebdavService $webdavService, // Injection du service WebDAV
+        private readonly LoggerInterface $logger,
+        private readonly EntityManagerInterface $em,
+        private readonly KernelInterface $kernel,
+        private readonly ParameterBagInterface $parameterBag,
+        private readonly WebdavService $webdavService, // Injection du service WebDAV
     ) {
         $this->projectDir = $kernel->getProjectDir();
         parent::__construct();
@@ -56,7 +56,7 @@ class ReportCommand extends Command
             $this->createWebDAVDirectory($traceOutput);
 
             // Generation des rapports md
-            $projects = $this->em->getRepository("App\Entity\Project")->findBy(['status' => Project::VOTED]);
+            $projects = $this->em->getRepository(\App\Entity\Project::class)->findBy(['status' => Project::VOTED]);
 
             if (empty($projects)) {
                 $this->doTrace($traceOutput, 'info', 'Aucun projet trouvé pour générer un rapport.');

@@ -21,15 +21,11 @@ class GroupTimeline
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private User $user;
 
-    #[ORM\Column(type: 'datetime')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private \DateTimeInterface $createdAt;
 
-    #[ORM\Column(type: 'array')]
+    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::ARRAY)]
     private array $description;
-
-    public function __construct()
-    {
-    }
 
     public function getId(): ?int
     {

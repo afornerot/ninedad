@@ -41,3 +41,5 @@ services:
   App\Security\DynamicAuthenticator:
     arguments:
       $modeAuth: '%env(MODE_AUTH)%'
+
+  Bnine\FilesBundle\Cache\CachePolicyInterface: '@App\Cache\FileCachePolicy'

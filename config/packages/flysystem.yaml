@@ -1,0 +1,10 @@
+# Read the documentation at https://github.com/thephpleague/flysystem-bundle/blob/master/docs/1-getting-started.md
+# Format "decouvrable" (adapter en cle, options en dessous) : le format
+# historique "adapter"/"options" est deprecie depuis flysystem-bundle 3.5.
+# Le repertoire est celui utilise historiquement par l'application (et non
+# var/storage du recipe) : les fichiers existants sont dans ./uploads.
+flysystem:
+    storages:
+        default.storage:
+            local:
+                directory: '%kernel.project_dir%/uploads'

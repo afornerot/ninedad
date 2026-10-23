@@ -9,14 +9,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class EtherpadService
 {
-    private HttpClientInterface $client;
-    private string $etherpadUrl;
-    private string $etherpadInternalUrl;
-    private string $etherpadApiKey;
+    private readonly string $etherpadUrl;
+    private readonly string $etherpadInternalUrl;
+    private readonly string $etherpadApiKey;
 
-    public function __construct(HttpClientInterface $client, ParameterBagInterface $parameter)
+    public function __construct(private readonly HttpClientInterface $client, ParameterBagInterface $parameter)
     {
-        $this->client = $client;
         $this->etherpadUrl = $parameter->get('etherpadUrl');
         $this->etherpadInternalUrl = $parameter->get('etherpadInternalUrl');
         $this->etherpadApiKey = $parameter->get('etherpadApiKey');

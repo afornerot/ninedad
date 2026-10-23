@@ -18,16 +18,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 )]
 class InitCommand extends Command
 {
-    private EntityManagerInterface $em;
-    private ParameterBagInterface $params;
-    private UserPasswordHasherInterface $passwordHasher;
-
-    public function __construct(EntityManagerInterface $em, ParameterBagInterface $params, UserPasswordHasherInterface $passwordHasher)
+    public function __construct(private readonly EntityManagerInterface $em, private readonly ParameterBagInterface $params, private readonly UserPasswordHasherInterface $passwordHasher)
     {
-        $this->em = $em;
-        $this->params = $params;
-        $this->passwordHasher = $passwordHasher;
-
         parent::__construct();
     }
 
@@ -38,9 +30,9 @@ class InitCommand extends Command
         $io->text('Initialisation of the app');
         $io->text('');
 
-        $admins = array_map('trim', explode(',', $this->params->get('appAdmin')));
+        $admins = array_map(trim(...), explode(',', $this->params->get('appAdmin')));
         foreach ($admins as $admin) {
-            $user = $this->em->getRepository("App\Entity\User")->findOneBy(['username' => $admin]);
+            $user = $this->em->getRepository(\App\Entity\User::class)->findOneBy(['username' => $admin]);
             if (!$user) {
                 $io->text('> Création du compte admin par defaut = '.$admin);
                 $user = new User();

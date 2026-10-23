@@ -147,7 +147,7 @@ class GroupListener
                 }
             }
 
-            return get_class($value);
+            return $value::class;
         }
 
         return json_encode($value);

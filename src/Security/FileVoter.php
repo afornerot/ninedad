@@ -10,13 +10,8 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 
 class FileVoter extends AbstractFileVoter
 {
-    private ProjectRepository $projectRepository;
-    private GroupRepository $groupRepository;
-
-    public function __construct(ProjectRepository $projectRepository, GroupRepository $groupRepository)
+    public function __construct(private readonly ProjectRepository $projectRepository, private readonly GroupRepository $groupRepository)
     {
-        $this->projectRepository = $projectRepository;
-        $this->groupRepository = $groupRepository;
     }
 
     protected function canView(string $domain, $id, TokenInterface $token): bool
