@@ -13,7 +13,7 @@ class ProjectOption
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Project::class, inversedBy: 'timelines')]
+    #[ORM\ManyToOne(targetEntity: Project::class, inversedBy: 'options')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Project $project;
 
