@@ -1659,25 +1659,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         guessing_order?: list<scalar|Param|null>,
  *     },
  * }
- * @psalm-type OkvpnCronConfig = array{
- *     timezone?: scalar|Param|null, // Default: null
- *     loop_engine?: scalar|Param|null, // Default: null
- *     messenger?: array{
- *         enable?: bool|Param, // Default: false
- *         default_bus?: scalar|Param|null,
- *     },
- *     lock_factory?: scalar|Param|null,
- *     default_policy?: mixed,
- *     with_stamps?: list<scalar|Param|null>,
- *     tasks?: list<array{ // Default: []
- *         command?: scalar|Param|null,
- *         cron?: scalar|Param|null,
- *         timeout?: int|Param,
- *         interval?: scalar|Param|null,
- *         jitter?: int|Param,
- *         ...<string, mixed>
- *     }>,
- * }
  * @psalm-type FlysystemConfig = array{
  *     storages?: array<string, array{ // Default: []
  *         adapter?: scalar|Param|null, // DEPRECATED: Use the new config format instead (e.g. "local:" instead of "adapter: local")
@@ -1824,7 +1805,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     security?: SecurityConfig,
  *     monolog?: MonologConfig,
  *     fos_rest?: FosRestConfig,
- *     okvpn_cron?: OkvpnCronConfig,
  *     flysystem?: FlysystemConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
@@ -1843,7 +1823,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         maker?: MakerConfig,
  *         fos_rest?: FosRestConfig,
- *         okvpn_cron?: OkvpnCronConfig,
  *         flysystem?: FlysystemConfig,
  *     },
  *     "when@prod"?: array{
@@ -1860,7 +1839,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         fos_rest?: FosRestConfig,
- *         okvpn_cron?: OkvpnCronConfig,
  *         flysystem?: FlysystemConfig,
  *     },
  *     "when@test"?: array{
@@ -1878,7 +1856,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         fos_rest?: FosRestConfig,
- *         okvpn_cron?: OkvpnCronConfig,
  *         flysystem?: FlysystemConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias

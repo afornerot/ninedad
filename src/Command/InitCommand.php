@@ -53,23 +53,6 @@ class InitCommand extends Command
             $this->em->flush();
         }
 
-        // Planification du rapport : ex-« #[AsCron('0 3 * * *')] » d'okvpn, désormais
-        // une ligne en base exécutée par app:cron (crontab toutes les minutes).
-        $cron = $this->em->getRepository(\App\Entity\Cron::class)->findOneBy(['command' => 'app:report']);
-        if (!$cron) {
-            $io->text('> Création du cron app:report (tous les jours à 03:00)');
-            $cron = new \App\Entity\Cron();
-            $cron->setCommand('app:report');
-            $cron->setDescription('Rapport des projets en markdown');
-            $cron->setStatut(\App\Entity\Cron::STATUT_OK);
-            $cron->setNextexecdate(new \DateTime('tomorrow 03:00'));
-            $cron->setRepeatcall(0);
-            $cron->setRepeatexec(0);
-            $cron->setRepeatinterval(86400);
-            $this->em->persist($cron);
-            $this->em->flush();
-        }
-
         return Command::SUCCESS;
     }
 }
