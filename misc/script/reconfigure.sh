@@ -14,6 +14,6 @@ bin/console app:init
 bin/console assets:install public
 
 mkdir -p var/log
-bin/console okvpn:cron --demand -vvv > var/log/cron.log &
+bin/console app:cron -vvv > var/log/cron.log &
 
 exec $@

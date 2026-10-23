@@ -5,7 +5,6 @@ namespace App\Command;
 use App\Entity\Project;
 use App\Service\WebdavService; // Import du service
 use Doctrine\ORM\EntityManagerInterface;
-use Okvpn\Bundle\CronBundle\Attribute\AsCron;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -19,7 +18,6 @@ use Symfony\Component\HttpKernel\KernelInterface; // Import du Finder
 
 // Import pour les objets FileInfo
 
-#[AsCron('0 3 * * *', messenger: true)]
 #[AsCommand(
     name: 'app:report',
     description: 'Report projet in markdown format',
