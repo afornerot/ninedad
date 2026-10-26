@@ -32,23 +32,6 @@ services:
       - ./public/lib:/app/public/lib:delegated
       - ./.env.local:/app/.env.local
 
-  etherpad:
-    image: etherpad/etherpad:latest
-    container_name: etherpad
-    restart: unless-stopped
-    environment:
-      - ADMIN_PASSWORD=changeme
-      - TITLE=Mon Etherpad
-      - DEFAULT_PAD_TEXT=Bienvenue dans Etherpad!
-      - API_KEY=changeme
-      - AUTHENTICATION_METHOD=apikey      
-    ports:
-      - "9015:9001"
-    volumes:
-      - ./volume/etherpad/data:/opt/etherpad-lite/var
-      - ./volume/etherpad/settings:/opt/etherpad-lite/settings
-      - ./volume/etherpad/apikey/APIKEY.txt:/opt/etherpad-lite/APIKEY.txt
-
   adminer:
     image: adminer
     container_name: ninedad-adminer

@@ -60,7 +60,20 @@ class DynamicAuthenticator extends AbstractAuthenticator
             return new RedirectResponse($exception->getAuthorizationUrl());
         }
 
-        throw $exception;
+        // Sans cette réponse, l'exception remonte au firewall, l'entry point
+        // régénère une URL d'autorisation et l'utilisateur boucle sans jamais
+        // connaître la cause réelle (client refusé, redirect_uri non enregistré,
+        // code expiré...).
+        return new Response(
+            '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+            .'<title>Échec de l\'authentification OIDC</title></head><body>'
+            .'<h1>Échec de l\'authentification OIDC</h1>'
+            .'<p>'.htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8').'</p>'
+            .'<p><a href="/login">Réessayer</a></p>'
+            .'</body></html>',
+            Response::HTTP_UNAUTHORIZED,
+            ['Content-Type' => 'text/html; charset=utf-8']
+        );
     }
 
     private function authenticateWithSql(Request $request): Passport
