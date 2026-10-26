@@ -119,7 +119,43 @@ class OidcClient
             throw new AuthenticationException('OIDC: id_token absent de la réponse du provider.');
         }
 
-        return $this->decodeIdToken($token['id_token']);
+        $claims = $this->decodeIdToken($token['id_token']);
+
+        // L'id_token de la forge ne contient pas toujours preferred_username :
+        // on complète avec userinfo_endpoint, qui porte les claims de profil.
+        $accessToken = $token['access_token'] ?? null;
+        if (\is_string($accessToken) && '' !== $accessToken) {
+            $claims += $this->fetchUserInfo($accessToken);
+        }
+
+        return $claims;
+    }
+
+    /**
+     * Complète les claims via userinfo_endpoint (les valeurs de l'id_token
+     * restent prioritaires grâce à l'opérateur +=).
+     *
+     * @return array<string, mixed>
+     */
+    private function fetchUserInfo(string $accessToken): array
+    {
+        $endpoint = $this->discovery['userinfo_endpoint'] ?? null;
+
+        if (!\is_string($endpoint) || '' === $endpoint) {
+            return [];
+        }
+
+        try {
+            $response = $this->httpClient->request('GET', $endpoint, [
+                'headers' => ['Authorization' => 'Bearer '.$accessToken],
+            ]);
+
+            return $response->toArray(false);
+        } catch (\Throwable) {
+            // Un userinfo indisponible ne doit pas bloquer : l'id_token suffit
+            // pour les claims qu'il contient déjà.
+            return [];
+        }
     }
 
     /**
