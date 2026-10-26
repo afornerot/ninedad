@@ -24,7 +24,7 @@ class GroupTimeline
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATETIME_MUTABLE)]
     private \DateTimeInterface $createdAt;
 
-    #[ORM\Column(type: \Doctrine\DBAL\Types\Types::ARRAY)]
+    #[ORM\Column(type: 'serialized_array')]
     private array $description;
 
     public function getId(): ?int
