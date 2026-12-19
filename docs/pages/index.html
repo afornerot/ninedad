@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ninedad — Décider ensemble, en traçant chaque étape</title>
+    <meta
+      name="description"
+      content="Ninedad : outil d'aide à la décision collaboratif. Proposez, discutez, argumentez, votez et archivez vos projets — avec un historique complet et des rapports prêts à partager."
+    />
+    <link rel="icon" type="image/png" href="logo.png" />
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: var(--weight-light);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, h4, p, figure, ul { margin: 0; }
+      a { color: var(--color-accent-text); text-underline-offset: 3px; }
+      a:hover { color: var(--color-text); }
+      img { max-width: 100%; height: auto; }
+
+      h1, h2 {
+        font-family: var(--font-display);
+        font-weight: var(--weight-regular);
+        line-height: var(--leading-tight);
+        letter-spacing: -0.1px;
+        color: var(--color-accent);
+      }
+      h1 { font-size: clamp(2.4rem, 1.9rem + 3.4vw, 4.4rem); }
+      h2 { font-size: clamp(1.8rem, 1.35rem + 2vw, 2.8rem); }
+      h3, h4 {
+        font-family: var(--font-display);
+        font-weight: var(--weight-regular);
+        line-height: var(--leading-tight);
+        letter-spacing: -0.1px;
+        color: var(--color-accent);
+      }
+      h3 { font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); }
+      h4 { font-size: var(--text-lg); }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--color-accent);
+      }
+      .lead {
+        max-width: 68ch;
+        font-size: var(--text-lg);
+        font-weight: var(--weight-light);
+        line-height: var(--leading-body);
+        color: var(--color-text-secondary);
+      }
+      .muted { color: var(--color-text-muted); font-size: var(--text-sm); letter-spacing: 0.01em; }
+
+      :focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+      .skip {
+        position: absolute; left: var(--space-4); top: var(--space-4); z-index: 30;
+        transform: translateY(-200%);
+        padding: var(--space-3) var(--space-5);
+        background: var(--color-surface); color: var(--color-primary);
+        border: 1px solid var(--color-primary); border-radius: var(--radius-md);
+        font-size: var(--text-sm); font-weight: var(--weight-semibold); text-decoration: none;
+        transition: transform var(--motion-fast) var(--ease-standard);
+      }
+      .skip:focus { transform: translateY(0); }
+
+      /* ---------- En-tête ---------- */
+      .app-header {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--color-surface-inverse);
+        border-bottom: 3px solid var(--color-secondary);
+        padding: var(--space-3) var(--gutter);
+      }
+      .header-inner {
+        max-width: var(--container-max); margin: 0 auto;
+        display: flex; align-items: center; gap: var(--space-6);
+      }
+      .brand { display: inline-flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
+      .section .brand-name { color: var(--color-accent); }
+      .section .brand-tagline { color: var(--color-text-muted); }
+      .brand-logo { display: block; width: 40px; height: 40px; object-fit: contain; }
+      .brand-text { display: grid; gap: 1px; line-height: 1.1; }
+      .brand-name {
+        font-family: var(--font-display); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase;
+        font-size: var(--text-lg); color: var(--color-text-inverse);
+      }
+      .brand-tagline {
+        font-family: var(--font-mono); font-size: 10px; line-height: 1.2;
+        letter-spacing: var(--tracking-label); color: var(--color-text-inverse-muted);
+      }
+      .header-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
+      .header-nav a {
+        display: inline-flex; align-items: center;
+        min-height: var(--control-height-sm); padding: 0 var(--space-3);
+        border-radius: var(--radius-md);
+        color: var(--color-text-inverse);
+        font-size: var(--text-sm); font-weight: var(--weight-semibold);
+        text-decoration: none;
+        transition: background-color var(--motion-fast) var(--ease-standard);
+      }
+      .header-nav a:hover { background: var(--color-surface-inverse-hover); color: var(--color-text-inverse); }
+      .app-header :focus-visible, .app-footer :focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring-inverse); }
+
+      /* ---------- Sections ---------- */
+      .section { padding-block: var(--space-12); }
+      .section--surface { background: var(--color-surface); }
+      .section--inverse { background: var(--color-surface-inverse); color: var(--color-text-inverse); }
+      .section--inverse h2, .section--inverse h3 { color: var(--color-accent); }
+      .section--inverse .lead { color: var(--color-text-inverse-muted); }
+      .inner {
+        max-width: var(--container-max); margin-inline: auto; padding-inline: var(--gutter);
+        display: grid; gap: var(--space-6);
+      }
+      .section-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: var(--space-3);
+      }
+      .section-head .eyebrow { color: var(--color-text-muted); }
+      .section--inverse .section-head .eyebrow { color: var(--color-text-inverse-muted); }
+
+      /* ---------- Bannière ---------- */
+      .hero {
+        position: relative;
+        background-color: var(--color-brand-navy);
+        background-image: url("img/hero-vote.jpg");
+        background-size: cover;
+        background-position: center;
+        color: var(--color-text-inverse);
+        padding-block: var(--space-16);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(15, 47, 63, 0.92) 0%, rgba(15, 47, 63, 0.68) 55%, rgba(15, 47, 63, 0.35) 100%);
+        pointer-events: none;
+      }
+      .hero > * { position: relative; z-index: 1; }
+      .hero h1 { color: var(--color-text-inverse); margin: var(--space-4) 0; max-width: 22ch; }
+      .hero .lead { color: var(--color-text-inverse-muted); }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+
+      .hero-figures {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4); margin-top: var(--space-8);
+        max-width: 720px;
+      }
+      .hero-figure { border-left: 3px solid var(--color-accent); padding-left: var(--space-4); }
+      .hero-figure strong {
+        display: block;
+        font-family: var(--font-display); font-size: var(--text-2xl);
+        font-weight: var(--weight-bold); line-height: var(--leading-tight);
+        color: var(--color-text-inverse);
+      }
+      .hero-figure span {
+        font-family: var(--font-mono); font-size: var(--text-xs);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase;
+        color: var(--color-text-inverse-muted);
+      }
+
+      /* ---------- Grilles ---------- */
+      .grid-3, .grid-2 { display: grid; gap: var(--content-gap); align-items: stretch; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+      /* ---------- Cartes ---------- */
+      .card {
+        display: grid; gap: var(--space-3); align-content: start;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .section--surface .card { background: var(--color-bg); }
+      .card h3 { margin: 0; }
+      .card p { color: var(--color-text-secondary); font-size: var(--text-sm); }
+      .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+      .card-meta {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: var(--space-3); flex-wrap: wrap;
+      }
+      .card-media {
+        margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-1);
+        border-bottom: 1px solid var(--color-border);
+        overflow: hidden;
+        background: var(--color-surface-sunken);
+      }
+      .card-media img { display: block; width: 100%; height: 170px; object-fit: cover; }
+
+      .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+      .list li {
+        display: flex; gap: var(--space-3); align-items: flex-start;
+        font-size: var(--text-sm); color: var(--color-text-secondary);
+      }
+      .list li::before {
+        content: ""; flex: none; width: 6px; height: 6px; margin-top: 7px;
+        border-radius: var(--radius-pill); background: var(--color-primary);
+      }
+
+      /* ---------- Workflow de vote ---------- */
+      .steps {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--content-gap);
+        counter-reset: step;
+      }
+      .step {
+        counter-increment: step;
+        display: grid; gap: var(--space-2); align-content: start;
+        padding: var(--space-5);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-top: 3px solid var(--color-accent);
+        border-radius: var(--radius-lg);
+      }
+      .step::before {
+        content: counter(step, decimal-leading-zero);
+        font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); color: var(--color-accent);
+      }
+      .step h3 { font-size: var(--text-xl); }
+      .step p { color: var(--color-text-secondary); font-size: var(--text-sm); }
+
+      /* ---------- Boutons ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+        min-height: var(--control-height); padding: 0 var(--space-5);
+        border: 1px solid transparent; border-radius: var(--radius-md);
+        font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-label); text-decoration: none; cursor: pointer;
+        transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+      }
+      .btn-accent { background: var(--color-accent); color: var(--color-on-accent); }
+      .btn-accent:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
+      .btn-outline { background: transparent; color: var(--color-text-inverse); border-color: var(--color-text-inverse-muted); }
+      .btn-outline:hover { background: var(--color-surface-inverse-hover); color: var(--color-text-inverse); border-color: var(--color-text-inverse); }
+      .btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+      .btn-secondary:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+      /* ---------- Étiquettes ---------- */
+      .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+      .tag {
+        display: inline-flex; align-items: center; gap: var(--space-2);
+        padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm);
+        font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--weight-bold);
+        letter-spacing: var(--tracking-caps); text-transform: uppercase; white-space: nowrap;
+        background: var(--color-surface-sunken); color: var(--color-text-secondary);
+      }
+      .tag::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-pill); background: currentColor; }
+      .tag-running { background: var(--color-accent); color: var(--color-on-accent); }
+      .tag-info { background: var(--color-info-soft); color: var(--color-info); }
+      .tag-neutral { background: var(--color-surface-sunken); color: var(--color-text-secondary); }
+
+      /* ---------- Liste des bénéfices ---------- */
+      .benefit-list {
+        list-style: none; margin: 0; padding: 0;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3) var(--space-6);
+      }
+      .benefit-list li {
+        display: grid; gap: 2px; align-content: start;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+      }
+      .benefit-list strong {
+        font-family: var(--font-mono); font-size: var(--text-sm);
+        font-weight: var(--weight-bold); letter-spacing: var(--tracking-label);
+        color: var(--color-text);
+      }
+      .benefit-list span { font-size: var(--text-sm); color: var(--color-text-secondary); }
+
+      /* ---------- Alertes ---------- */
+      .alert {
+        display: flex; gap: var(--space-3); align-items: flex-start;
+        padding: var(--space-4);
+        border: 1px solid var(--color-border); border-left-width: 4px;
+        border-radius: var(--radius-md);
+        font-size: var(--text-sm); color: var(--color-text-secondary);
+      }
+      .alert strong { display: block; color: var(--color-text); font-weight: var(--weight-semibold); }
+      .alert-icon {
+        font-family: var(--font-mono); font-weight: var(--weight-bold);
+        font-size: var(--text-xs); letter-spacing: var(--tracking-caps);
+        text-transform: uppercase; padding-top: 2px;
+      }
+      .alert-info { background: var(--color-info-soft); border-color: var(--color-info); }
+      .alert-info .alert-icon { color: var(--color-info); }
+
+      /* ---------- Cadoles ---------- */
+      .partner {
+        display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
+        padding: var(--space-4) var(--space-5);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+      }
+      .partner p { color: var(--color-text-secondary); font-size: var(--text-sm); max-width: 56ch; }
+
+      /* ---------- Bandeau de clôture ---------- */
+      .cta {
+        display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+        gap: var(--space-8); align-items: center;
+      }
+      .cta p { color: var(--color-text-inverse-muted); margin-top: var(--space-3); max-width: 60ch; }
+      .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
+
+      /* ---------- Pied de page ---------- */
+      .app-footer {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse-muted);
+        border-top: 1px solid var(--color-surface-inverse-hover);
+        padding: var(--space-6) var(--gutter);
+      }
+      .footer-inner {
+        max-width: var(--container-max); margin: 0 auto;
+        display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: space-between;
+        font-size: var(--text-sm);
+      }
+      .app-footer a { color: var(--color-text-inverse); text-decoration: none; }
+      .app-footer a:hover { text-decoration: underline; }
+      .app-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+      /* ---------- Adaptation ---------- */
+      @media (max-width: 1023px) {
+        .grid-3, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .benefit-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cta { grid-template-columns: minmax(0, 1fr); }
+        .cta-actions { justify-content: flex-start; }
+        .header-nav { margin-inline-start: 0; }
+        .header-inner { flex-wrap: wrap; gap: var(--space-3); }
+      }
+      @media (max-width: 720px) {
+        .section { padding-block: var(--space-10); }
+        .grid-2, .grid-3, .steps, .benefit-list { grid-template-columns: minmax(0, 1fr); }
+        .hero-figures { grid-template-columns: minmax(0, 1fr); }
+        .brand-tagline { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Aller au contenu principal</a>
+
+    <header class="app-header">
+      <div class="header-inner">
+        <a class="brand" href="#main">
+          <img class="brand-logo" src="logo.png" alt="Ninedad" />
+          <span class="brand-text">
+            <span class="brand-name">Ninedad</span>
+            <span class="brand-tagline">{{ proposer, débattre, décider }}</span>
+          </span>
+        </a>
+        <nav class="header-nav" aria-label="Sommaire">
+          <a href="#pourquoi">Pourquoi</a>
+          <a href="#vote">Le vote</a>
+          <a href="#vie">Vie des projets</a>
+          <a href="#rapports">Rapports</a>
+          <a href="#cadoles">Cadoles</a>
+          <a href="https://github.com/afornerot/ninedad" target="_blank" rel="noopener">Dépôt</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============ BANNIÈRE ============ -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="inner">
+          <div>
+            <p class="eyebrow">Aide à la décision collaborative</p>
+            <h1 id="hero-title">Décider ensemble, sans rien perdre en route</h1>
+            <p class="lead">
+              Une idée à faire avancer ? Ninedad rassemble propositions, arguments et votes au même
+              endroit. Chacun se prononce en connaissance de cause, chaque étape est tracée, et la
+              décision se documente toute seule.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-accent" href="#vote">Voir le parcours de vote</a>
+              <a class="btn btn-outline" href="#pourquoi">Pourquoi Ninedad</a>
+            </div>
+            <div class="hero-figures" aria-label="En chiffres">
+              <div class="hero-figure">
+                <strong>4</strong>
+                <span>étapes, de l'idée à l'archive</span>
+              </div>
+              <div class="hero-figure">
+                <strong>100 %</strong>
+                <span>des décisions tracées</span>
+              </div>
+              <div class="hero-figure">
+                <strong>0</strong>
+                <span>décision perdue en route</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ POURQUOI ============ -->
+      <section class="section" id="pourquoi" aria-labelledby="s-pourquoi">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Pourquoi Ninedad</p>
+              <h2 id="s-pourquoi">Des décisions prises au grand jour</h2>
+            </div>
+            <p class="eyebrow">Transparence · mémoire · confiance</p>
+          </div>
+          <p class="lead">
+            Les décisions collectives se perdent souvent entre un courriel et une réunion. Ninedad
+            leur donne un cadre clair : ce qui est proposé, ce qui a été débattu, ce qui a été
+            décidé — et pourquoi.
+          </p>
+
+          <div class="grid-3">
+            <article class="card">
+              <p class="eyebrow">Transparence</p>
+              <h3>Chacun voit ce qui est sur la table</h3>
+              <p>Les projets sont présentés, discutés et argumentés au même endroit. Plus de
+                décision en petit comité dont on découvre le résultat trop tard.</p>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Mémoire</p>
+              <h3>Rien ne disparaît</h3>
+              <p>Chaque projet garde son historique complet : qui a modifié quoi, quand, et dans
+                quel état il se trouve aujourd'hui. Les nouveaux arrivants retrouvent le contexte.</p>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Confiance</p>
+              <h3>Des règles stables</h3>
+              <p>Un parcours de vote est affiché et suivi par tous. Les options sont connues, les
+                arguments écrits, le résultat lisible — la confiance suit.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LE VOTE ============ -->
+      <section class="section section--surface" id="vote" aria-labelledby="s-vote">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Le parcours de vote</p>
+              <h2 id="s-vote">De l'idée à la décision, en quatre étapes</h2>
+            </div>
+            <p class="eyebrow">Brouillon → À voter → Voté → Archivé</p>
+          </div>
+          <p class="lead">
+            Chaque projet suit le même chemin. On peut le mûrir, le soumettre au vote, enregistrer
+            le résultat, puis l'archiver — sans jamais perdre l'historique de ce qui s'est passé.
+          </p>
+
+          <ol class="steps">
+            <li class="step">
+              <h3>Brouillon</h3>
+              <p>On formule l'idée, on la décrit en Markdown, on l'étoffe avec les premiers
+                participants. Le projet mûrit avant d'être soumis.</p>
+            </li>
+            <li class="step">
+              <h3>À voter</h3>
+              <p>Les options sont posées — Pour, Contre, et autant d'alternatives que nécessaire —
+                avec leurs arguments. Chacun peut se prononcer et expliquer son choix.</p>
+            </li>
+            <li class="step">
+              <h3>Voté</h3>
+              <p>Le résultat est enregistré, les votes et les arguments restent consultables.
+                La décision existe, datée et partageable.</p>
+            </li>
+            <li class="step">
+              <h3>Archivé</h3>
+              <p>Le projet vit sa vie dans l'archive historique : on sait exactement sur quoi
+                d'autres idées et décisions se sont appuyées.</p>
+            </li>
+          </ol>
+
+          <div class="grid-3">
+            <article class="card">
+              <div class="card-media">
+                <img src="img/arguments-debate.jpg" alt="Autour d'une table, deux mains écrivent et échangent des notes" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Options &amp; arguments</p>
+                <span class="tag tag-info">Pour · Contre</span>
+              </div>
+              <h3>Chaque option a ses raisons</h3>
+              <p>Pour chaque option, un « pourquoi pour » et un « pourquoi contre ». Le débat est
+                structuré, les arguments restent, et n'effacent personne.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/vote-counting.jpg" alt="Bulletins dans une urne et dépouillement, ambiance sereine" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Dépouillement</p>
+                <span class="tag tag-info">Vote compté</span>
+              </div>
+              <h3>Un résultat clair et daté</h3>
+              <p>Les votes s'additionnent par option, et le résultat est conservé. On sait quand
+                le vote a eu lieu, combien de personnes se sont exprimées, et ce qui l'a emporté.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-media">
+                <img src="img/timeline-trace.jpg" alt="Fil de notes et de repères chronologiques sur un carnet" loading="lazy" />
+              </div>
+              <div class="card-meta">
+                <p class="eyebrow">Traçabilité</p>
+                <span class="tag tag-info">Historique complet</span>
+              </div>
+              <h3>Chaque étape laisse une trace</h3>
+              <p>Les modifications, les changements de statut, les contributions : tout est
+                consigné dans une chronologie lisible, projet par projet.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIE DES PROJETS ============ -->
+      <section class="section" id="vie" aria-labelledby="s-vie">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Vie des projets</p>
+              <h2 id="s-vie">Des espaces pour travailler ensemble</h2>
+            </div>
+            <p class="eyebrow">Projets · Groupes · Pads</p>
+          </div>
+          <p class="lead">
+            Ninedad ne s'arrête pas au vote. Les projets se rangent par groupes thématiques,
+            s'ouvrent à des participants, s'étendent d'échéances et de descriptions, et se
+            travaillent dans des pads collaboratifs.
+          </p>
+
+          <div class="grid-2">
+            <article class="card">
+              <p class="eyebrow">Projets</p>
+              <h3>Du cadrage à la décision</h3>
+              <p>Chaque projet porte un titre, un résumé, une description Markdown, une nature
+                (collective, stratégique ou tactique), une échéance et sa date de vote. On
+                retrouve tous les projets en cours d'un coup d'œil.</p>
+              <ul class="list">
+                <li>Participants et abonnements</li>
+                <li>Reporting et archives</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Groupes</p>
+              <h3>Un thème, un espace, un pad</h3>
+              <p>Les groupes rassemblent les projets d'un même thème et leurs membres. Chaque
+                groupe dispose d'un pad collaboratif pour rédiger à plusieurs mains, et d'un fil
+                d'activité qui documente sa vie.</p>
+              <ul class="list">
+                <li>Statut Actif / Inactif et date d'échéance</li>
+                <li>Pad collaboratif intégré</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="alert alert-info" role="status">
+            <span class="alert-icon" aria-hidden="true">i</span>
+            <span>
+              <strong>Un pad, pas un document de plus</strong>
+              La rédaction collaborative est directement branchée sur chaque groupe : on discute
+              et on prépare le texte ensemble, sans quitter l'outil.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RAPPORTS ============ -->
+      <section class="section section--surface" id="rapports" aria-labelledby="s-rapports">
+        <div class="inner">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Rapports &amp; partage</p>
+              <h2 id="s-rapports">Ce qui est décidé se transmet tout seul</h2>
+            </div>
+            <p class="eyebrow">Markdown · Nextcloud · lien en lecture</p>
+          </div>
+          <p class="lead">
+            Ninedad produit automatiquement un rapport Markdown des projets votés et le dépose
+            là où votre organisation archive. Et pour partager sans ouvrir de compte, un lien à
+            token donne un accès en lecture seule.
+          </p>
+
+          <div class="grid-2">
+            <article class="card">
+              <p class="eyebrow">Génération automatique</p>
+              <h3>Des rapports prêts à archiver</h3>
+              <p>La commande de reporting rassemble les projets votés en un document Markdown
+                structuré, puis le dépose sur votre espace WebDAV (Nextcloud ou compatible).</p>
+              <ul class="list">
+                <li>Un état officiel de ce qui a été décidé</li>
+                <li>Dépôt automatique dans le dossier d'archive</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <p class="eyebrow">Partage sécurisé</p>
+              <h3>Un lien, pas un compte</h3>
+              <p>Un lien à token permet de donner un accès en lecture seule à un projet ou un
+                groupe, sans créer d'utilisateur. À révoquer quand la consultation n'est plus
+                nécessaire.</p>
+              <ul class="list">
+                <li>Accès lecture seule, aucun droit modifiable</li>
+                <li>Pratique pour les instances ou les partenaires</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CADOLES ============ -->
+      <section class="section" id="cadoles" aria-labelledby="s-cadoles">
+        <div class="inner">
+          <div class="section-head">
+            <a class="brand" href="https://cadoles.com" target="_blank" rel="noopener">
+              <img class="brand-logo" src="img/cadoles.png" alt="Cadoles" />
+              <span class="brand-text">
+                <span class="brand-name">Cadoles</span>
+                <span class="brand-tagline">{{ la liberté est un choix }}</span>
+              </span>
+            </a>
+            <p class="eyebrow">Coopérative de services informatiques libres · Dijon</p>
+          </div>
+          <h2 id="s-cadoles">Développé et maintenu par Cadoles</h2>
+          <p class="lead">
+            Cadoles accompagne administrations, établissements scolaires et entreprises sur des
+            technologies ouvertes : développement sur mesure, infrastructure, support, formation.
+            Ninedad est l'un de ses outils libres, développé et maintenu en interne.
+          </p>
+
+          <div class="grid-2">
+            <div class="partner">
+              <p>
+                SCOP autofinancée depuis 2011, 15 salariés en Bourgogne-Franche-Comté.
+                Éco-conception et accessibilité (Label NR niveau 2, RGAA) : des applications
+                sobres, accessibles et durables.<br />
+                <a href="https://cadoles.com" target="_blank" rel="noopener">Découvrir Cadoles — cadoles.com</a>
+              </p>
+            </div>
+
+            <div class="card">
+              <p class="eyebrow">Contact</p>
+              <h3>Parlons de votre projet</h3>
+              <p>Décrivez votre besoin : nous vous répondons sous un jour ouvré avec une première
+                analyse écrite.</p>
+              <div class="cta-actions" style="justify-content: flex-start;">
+                <a class="btn btn-accent" href="https://cadoles.com" target="_blank" rel="noopener">Décrire votre besoin</a>
+                <a class="btn btn-secondary" href="https://github.com/afornerot/ninedad" target="_blank" rel="noopener">Code source</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CLÔTURE ============ -->
+      <section class="section section--inverse" aria-labelledby="s-cta">
+        <div class="inner">
+          <div class="cta">
+            <div>
+              <p class="eyebrow">Ninedad</p>
+              <h2 id="s-cta">Proposez, débattez, décidez — et gardez la trace</h2>
+              <p>
+                Ninedad transforme les idées collectives en décisions documentées : un parcours
+                clair, des votes argumentés, un historique complet et des rapports prêts à partager.
+              </p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-accent" href="#vote">Voir le parcours de vote</a>
+              <a class="btn btn-outline" href="https://github.com/afornerot/ninedad" target="_blank" rel="noopener">Code source sur GitHub</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <span>© Ninedad — aide à la décision collaborative · Licence AGPL v3 · outil libre de <a href="https://cadoles.com" target="_blank" rel="noopener">Cadoles</a></span>
+        <nav aria-label="Liens de pied de page">
+          <a href="https://cadoles.com" target="_blank" rel="noopener">cadoles.com</a>
+          <a href="https://github.com/afornerot/ninedad" target="_blank" rel="noopener">github.com/afornerot/ninedad</a>
+          <a href="#main">Haut de page</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
