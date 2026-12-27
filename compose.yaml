@@ -17,7 +17,7 @@ services:
       dockerfile: ./misc/docker/Dockerfile
     container_name: ninedad
     restart: unless-stopped  
-    image: reg.cadoles.com/envole/ninedad
+    image: registry.terium.org/nine/ninedad
     depends_on: 
       - mariadb
     ports:
